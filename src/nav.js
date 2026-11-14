@@ -1,4 +1,4 @@
-// Hash navigation: #/course/CS229, #/atlas/ai-courses.md/cs229
+// Hash navigation: #/course/CS229, #/ai/course/CS229
 export function go(path) {
   window.location.hash = '/' + path
 }

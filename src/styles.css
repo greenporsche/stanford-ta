@@ -81,12 +81,11 @@ a { color: var(--accent); }
 .brand h1 { font-size: 18px; margin: 0; }
 .disclaimer { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
 .filters { display: flex; gap: 6px; flex-wrap: wrap; }
-.filters button, .atlas-link, .atlas-bar button {
+.filters button {
   border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 12px; font-size: 13px;
 }
-.filters button.on, .atlas-bar nav button.on { background: var(--text); color: var(--surface); border-color: var(--text); }
+.filters button.on { background: var(--text); color: var(--surface); border-color: var(--text); }
 .filters .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--stream); }
-.atlas-link { margin-left: auto; }
 
 .search { position: relative; flex: 1 1 260px; max-width: 380px; }
 .search input {
@@ -166,7 +165,6 @@ main { flex: 1; display: flex; min-height: 0; }
 .muted { color: var(--muted); }
 .membership { margin: 6px 0; font-size: 13px; }
 .chip { display: inline-block; background: var(--stream); color: #fff; border-radius: 999px; padding: 0 8px; font-size: 11px; font-weight: 600; }
-.entry-link { display: inline-block; margin-left: 6px; border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 1px 8px; font-size: 12px; }
 .req { margin: 6px 0 10px; }
 .req-label { font-weight: 600; }
 .expr-all { margin: 4px 0; padding-left: 18px; }
@@ -184,14 +182,6 @@ blockquote { margin: 6px 0; padding: 6px 10px; border-left: 3px solid var(--line
 .links { padding-left: 18px; margin: 4px 0; font-size: 13px; }
 .links li { margin: 4px 0; word-break: break-word; }
 
-.atlas { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: flex; flex-direction: column; }
-.atlas-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--surface); }
-.atlas-bar nav { display: flex; gap: 6px; flex-wrap: wrap; }
-.atlas-bar .primary { margin-left: auto; background: var(--text); color: var(--surface); border-color: var(--text); }
-.atlas-body { flex: 1; overflow: auto; padding: 16px max(16px, calc((100% - 860px) / 2)) 80px; line-height: 1.55; font-size: 15px; }
-.atlas-body table { border-collapse: collapse; }
-.atlas-body td, .atlas-body th { border: 1px solid var(--line); padding: 4px 8px; }
-.atlas-body li.hit { background: var(--hit); border-radius: 6px; scroll-margin-top: 12px; }
 
 /* Phones, and tablets held upright: the course panel sits under the map, not beside it. */
 @media (max-width: 760px), (orientation: portrait) and (any-pointer: coarse) {
@@ -200,7 +190,6 @@ blockquote { margin: 6px 0; padding: 6px 10px; border-left: 3px solid var(--line
 }
 @media (max-width: 760px) {
   .legend { display: none; }
-  .atlas-link { margin-left: 0; }
 }
 
 .route .react-flow__handle, .course .react-flow__handle { opacity: 0; width: 4px; height: 4px; min-width: 0; min-height: 0; border: 0; }
@@ -274,8 +263,6 @@ blockquote { margin: 6px 0; padding: 6px 10px; border-left: 3px solid var(--line
 .panel .membership { margin: 0; font-size: 13px; line-height: 1.45; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
 .panel .chip { flex: none; }
 .panel .route-path { flex: 1 1 180px; }
-.panel .entry-link { margin: 0; border: 0; background: none; padding: 0; color: var(--stream-text); font-weight: 600; font-size: 12.5px; }
-.panel .entry-link:hover { text-decoration: underline; }
 .panel .preview-note { margin: 0 32px 6px 0; }
 
 .panel > section {
@@ -305,7 +292,7 @@ blockquote { margin: 6px 0; padding: 6px 10px; border-left: 3px solid var(--line
 .panel blockquote { background: var(--surface); border-left-color: var(--stream); border-radius: 0 8px 8px 0; font-size: 13.5px; }
 .panel .links a { color: var(--stream-text); }
 .panel .req-label { color: var(--text); }
-.panel /* Each subject the course belongs to: chip and atlas link on top, route path below. */
+.panel /* Each subject the course belongs to: chip on top, route path below. */
 .panel .where { gap: 8px; }
 .panel .membership {
   display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 10px;
@@ -314,7 +301,6 @@ blockquote { margin: 6px 0; padding: 6px 10px; border-left: 3px solid var(--line
   border: 1px solid color-mix(in srgb, var(--stream) 22%, transparent);
 }
 .panel .membership .chip { grid-row: 1; grid-column: 1; }
-.panel .membership .entry-link { grid-row: 1; grid-column: 2; justify-self: end; color: color-mix(in srgb, var(--stream), var(--text) var(--lift)); }
 .panel .membership .route-path { grid-row: 2; grid-column: 1 / -1; line-height: 1.4; }
 
 .panel h4.sub { font-size: 12.5px; margin: 10px 0 4px; color: var(--stream-text); }
@@ -330,7 +316,7 @@ blockquote { margin: 6px 0; padding: 6px 10px; border-left: 3px solid var(--line
 
 
 /* Look details: title font, card corners and shadows, canvas dots. */
-.brand h1, .panel h2, .heading.level-1, .chooser h2, .card-title, .atlas-body h1, .atlas-body h2 { font-family: var(--font-title); }
+.brand h1, .panel h2, .heading.level-1, .chooser h2, .card-title { font-family: var(--font-title); }
 .course { border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
 .course:hover { box-shadow: var(--shadow-card-hover); }
 .react-flow, .react-flow.dark { --xy-background-pattern-dots-color-default: var(--dot); }
@@ -372,7 +358,7 @@ blockquote { margin: 6px 0; padding: 6px 10px; border-left: 3px solid var(--line
 .panel h4.sub, .panel .panel .description, .panel .membership, .panel .req, .panel .links, .panel blockquote, .panel .objectives,
 .panel .eval-breakdown, .panel .code-link, .panel .source, .panel .head-note,
 .panel > section p { font-size: var(--panel-text); }
-.panel .chip, .panel .meta-chip, .panel .entry-link, .panel .more, .panel .small, .panel .tiny, .panel .muted.small,
+.panel .chip, .panel .meta-chip, .panel .more, .panel .small, .panel .tiny, .panel .muted.small,
 .panel .preview-note, .panel .local-note, .panel .eval-breakdown li .muted, .panel .step-badge { font-size: var(--panel-small); }
 .eval-summary { margin-bottom: 10px; }
 .eval-summary li:first-child { border-top: 0; }
@@ -556,10 +542,8 @@ html.no-swipe-nav, html.no-swipe-nav body, html.no-swipe-nav .map, html.no-swipe
   box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
 }
 
-/* Right side: a quiet text link and the look button, together at the end. */
+/* Right side: the look button, at the end. */
 .top-right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
-.atlas-link { margin-left: 0; border: 0; background: none; color: var(--muted); padding: 6px 10px; }
-.atlas-link:hover { color: var(--text); }
 .look-button { border-color: transparent; background: none; color: var(--muted); }
 .look-button:hover, .look-button[aria-expanded="true"] { color: var(--text); background: color-mix(in srgb, var(--text) 6%, var(--surface)); }
 @media (max-width: 760px) { .filters.segmented { flex-wrap: wrap; } .top-right { margin-left: 0; } }
@@ -612,29 +596,11 @@ html.no-swipe-nav, html.no-swipe-nav body, html.no-swipe-nav .map, html.no-swipe
   .filters .full-name { display: none; }
   .filters .short-name { display: inline; }
 }
-/* Atlas entries draw their own number beside the name line (see AtlasViewer.jsx). */
-.atlas-body li.numbered-entry { list-style: none; margin-bottom: 16px; }
-.atlas-body li > .entry-head { margin: 0 0 4px; position: relative; }
-.atlas-body li > .entry-head::before {
-  content: attr(data-n); position: absolute; right: 100%; margin-right: .45em; top: 0;
-  font-variant-numeric: tabular-nums; white-space: nowrap;
-}
 
 /* Top bar stays on one row: the title block gives way first (its disclaimer wraps to a
-   second line) instead of pushing the Atlas and look buttons onto a row of their own. */
+   second line) instead of pushing the look button onto a row of its own. */
 .app > header .brand { flex: 1 0 300px; max-width: max-content; min-width: 0; }
 
-/* Atlas bar: back and "About the atlas" on the left; the subject switcher on the right, as on the map. */
-.atlas-bar > button.on { background: var(--text); color: var(--surface); border-color: var(--text); }
-.atlas-right { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.atlas-bar .primary { margin-left: 0; }
-.atlas-link.current { color: var(--text); font-weight: 600; }
-.atlas-right .top-right { margin-left: 0; }
-/* In the atlas bar, Atlas ↗ and the look button look exactly as they do on the map (no pill border). */
-.atlas-bar .top-right .atlas-link { border: 0; background: none; color: var(--muted); padding: 6px 10px; }
-.atlas-bar .top-right .atlas-link:hover, .atlas-bar .top-right .atlas-link.current { color: var(--text); }
-.atlas-bar .look-button { border-color: transparent; background: none; color: var(--muted); }
-.atlas-bar .look-button:hover, .atlas-bar .look-button[aria-expanded="true"] { color: var(--text); background: color-mix(in srgb, var(--text) 6%, var(--surface)); }
 
 /* The panel's size, from the --side-w / --side-h preferences set by sideSize.js. CSS alone
    picks which applies, so turning a tablet needs no script to keep up. The map always

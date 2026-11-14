@@ -1,6 +1,5 @@
 import { STREAMS, STREAM_COLOR, nodeById, idByCode, dependentEdges, streamOf, label } from './data.js'
 import { Suspense, lazy, useEffect, useState } from 'react'
-import { go } from './nav.js'
 import { useExploreCourses, useFamilies, useOfferingHistory, catalogueAvailable, termLabel, strings, teachingByTerm } from './details.js'
 
 // Local, git-ignored extras for the developer's own copy: src/local/LocalEvaluations.jsx
@@ -343,11 +342,11 @@ export function alternativeCodes(n) {
 function Code({ code, onSelect }) {
   const id = idByCode.get(code)
   const n = id && nodeById.get(id)
-  if (!n) return <span className="code-text">{code} <i>(outside the atlas)</i></span>
+  if (!n) return <span className="code-text">{code} <i>(outside the map's routes)</i></span>
   if (n.external) {
     return (
       <button className="code-link outside" onClick={() => onSelect(id)} title="Outside these lists">
-        <span className="chip-main">{code}</span>{' '}<span className="chip-step">outside the atlas</span>
+        <span className="chip-main">{code}</span>{' '}<span className="chip-step">outside the map's routes</span>
         <ChipName n={n} />
       </button>
     )
@@ -505,7 +504,7 @@ export function CoursePanel({ id, onSelect, onClose, onFocus, preview }) {
             </button>
           )}
         </h2>
-        <p className="ptitle">{!n.codes.length ? 'Not a catalogue course' : n.title || ecRec?.title || 'Outside the atlas lists'}{n.historical ? ' (historical course)' : ''}</p>
+        <p className="ptitle">{!n.codes.length ? 'Not a catalogue course' : n.title || ecRec?.title || 'Outside the map\'s routes'}{n.historical ? ' (historical course)' : ''}</p>
         {/* Who teaches it this year, by term. */}
         {(() => {
           const rows = ec?.current ? teachingByTerm(ecRec) : []
@@ -531,8 +530,8 @@ export function CoursePanel({ id, onSelect, onClose, onFocus, preview }) {
         })()}
         {n.external ? (
           <p className="head-note">
-            Outside the atlas lists: a course in the atlas names it as preparation, but it is not one of the atlas's own
-            entries, so it has no step or route here.
+            Outside the map's routes: a course on the map names it as preparation, but it is not one of the map's own
+            courses, so it has no step or route here.
           </p>
         ) : (
           <div className="where">
@@ -540,7 +539,6 @@ export function CoursePanel({ id, onSelect, onClose, onFocus, preview }) {
               <div key={i} className="membership" style={{ '--stream': STREAM_COLOR[m.stream] }}>
                 <span className="chip">{STREAMS[m.stream]}</span>
                 <span className="route-path">{m.section} › {m.route} <span className="muted">(course {m.position_in_route})</span></span>
-                <button className="entry-link" onClick={() => go(`atlas/${m.note}/${m.anchor}`)}>Atlas entry →</button>
               </div>
             ))}
           </div>

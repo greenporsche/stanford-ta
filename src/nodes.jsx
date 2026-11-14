@@ -15,7 +15,7 @@ export function CourseNode({ data }) {
     <div
       className={`course role-${data.role || 'none'}${data.faded ? ' faded' : ''}${n.external ? ' external' : ''}${data.big ? ' big' : ''}${data.kind === 'recommended' ? ' rec' : ''}${data.pinned ? ' pinned' : ''}`}
       style={{ '--stream': color, width: NODE_W, height: NODE_H }}
-      title={`${n.codes.join(' / ') || n.title}: ${n.codes.length ? title || 'outside the atlas lists' : 'not a catalogue course'}`}
+      title={`${n.codes.join(' / ') || n.title}: ${n.codes.length ? title || 'outside the map\'s routes' : 'not a catalogue course'}`}
     >
       <div className="course-top">
         <span className="code">{label(n)}</span>
@@ -29,7 +29,7 @@ export function CourseNode({ data }) {
       </div>
       <Handle type="target" position={Position.Left} isConnectable={false} />
       <Handle type="source" position={Position.Right} isConnectable={false} />
-      <div className="title">{!n.codes.length ? 'Not a catalogue course' : n.historical ? `${n.title} (historical)` : title || 'Outside the atlas lists'}</div>
+      <div className="title">{!n.codes.length ? 'Not a catalogue course' : n.historical ? `${n.title} (historical)` : title || 'Outside the map\'s routes'}</div>
     </div>
   )
 }
@@ -58,7 +58,7 @@ function MissingNode({ code }) {
       <div className="course-top"><span className="code">{code}</span></div>
       <Handle type="target" position={Position.Left} isConnectable={false} />
       <Handle type="source" position={Position.Right} isConnectable={false} />
-      <div className="title">Outside the atlas lists</div>
+      <div className="title">Outside the map's routes</div>
     </div>
   )
 }

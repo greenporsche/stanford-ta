@@ -6,7 +6,6 @@ import {
   buildLayout, visibleIn, streamOf, search, subjectStats, NODE_W, NODE_H, STREAM_SHORT,
 } from './data.js'
 import { CoursePanel, alternativeCodes } from './CoursePanel.jsx'
-import { AtlasViewer } from './AtlasViewer.jsx'
 import { go } from './nav.js'
 import { nodeTypes } from './nodes.jsx'
 import { FocusView } from './FocusView.jsx'
@@ -27,11 +26,9 @@ const SHOW_READOUT = import.meta.env.DEV && new URLSearchParams(window.location.
 //   #/ai                   one subject's map
 //   #/ai/course/CS229      that map with a course selected
 //   #/course/CS229         resolves to the course's own subject
-//   #/atlas/ai-courses.md/cs229
 function readHash() {
   const h = decodeURIComponent(window.location.hash.replace(/^#\/?/, ''))
   const [a, b, c, d] = h.split('/')
-  if (a === 'atlas') return { atlas: { file: b || 'README.md', anchor: c || '' } }
   if (a === 'course' && nodeById.has(b)) return { subject: homeSubject(b, null), course: b, redirect: true }
   if (STREAMS[a]) {
     if (b === 'course' && nodeById.has(c)) return { subject: a, course: c }
@@ -340,7 +337,7 @@ function Search({ onPick }) {
           {hits.map(({ n, teacher, term }) => (
             <li key={n.id}>
               <button onClick={() => { onPick(n.id); setQ('') }}>
-                <b>{n.codes.join(' / ') || n.title}</b> {n.codes.length ? n.title || '(outside the atlas lists)' : '(not a catalogue course)'}
+                <b>{n.codes.join(' / ') || n.title}</b> {n.codes.length ? n.title || '(outside the map\'s routes)' : '(not a catalogue course)'}
                 {n.historical ? ' (historical)' : ''}
                 {teacher && <span className="hit-teacher"> · taught by {teacher}, {term}</span>}
               </button>
@@ -369,10 +366,10 @@ export default function App() {
   // On the maps, a sideways trackpad swipe should move the map, not send the browser
   // back or forward. Swipe navigation stays normal on the other pages.
   useEffect(() => {
-    const onMap = Boolean(subject) && !route.atlas
+    const onMap = Boolean(subject)
     document.documentElement.classList.toggle('no-swipe-nav', onMap)
     return () => document.documentElement.classList.remove('no-swipe-nav')
-  }, [subject, route.atlas])
+  }, [subject])
   const selected = route.course || null
   // Hovering a card previews it in the side panel; a click pins it (the URL).
   // A pinned course always wins; the preview clears with any page change.
@@ -399,8 +396,6 @@ export default function App() {
   )
   // Choosing a subject keeps a selected course only if that subject shows it.
   const chooseSubject = (s) => go(selected && visibleIn(selected, s) ? `${s}/course/${selected}` : s)
-
-  if (route.atlas) return <AtlasViewer file={route.atlas.file} anchor={route.atlas.anchor} look={look} onChooseLook={choose} />
 
   return (
     <div className="app">
@@ -430,7 +425,6 @@ export default function App() {
           ))}
         </nav>
         <div className="top-right">
-          <button className="atlas-link" onClick={() => go('atlas/README.md')} aria-label="Read the atlas" title="Read the atlas">Atlas ↗</button>
           <LookMenu look={look} onChoose={choose} />
         </div>
       </header>
@@ -536,7 +530,7 @@ function SubjectChooser() {
       </section>
 
       <footer className="chooser-foot muted small">
-        Routes, steps and prerequisites come from our hand-built course atlas (<a href="#/atlas/README.md">read it</a>).{' '}
+        Routes, steps and prerequisites are compiled by hand from Stanford's public course pages and catalogue.{' '}
         {catalogueAvailable ? "Descriptions, terms and teachers come from Stanford's Explore Courses catalogue. " : 'Each course links to its official page in Explore Courses, Stanford\'s course catalogue. '}More subjects can be added later.
       </footer>
     </main>
