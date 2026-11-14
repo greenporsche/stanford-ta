@@ -12,7 +12,7 @@ A free, interactive map of Stanford's artificial intelligence, mathematics and c
 ```sh
 npm ci
 npm run dev      # development server
-npm run build    # production build in dist/, followed by the public-data check
+npm run build    # production build in dist/stanford/, followed by the public-data check
 ```
 
-The site is hosted on Vercel, which rebuilds it on every push to `main` (build command `npm run build`, output `dist`).
+The site is hosted on Vercel at bemyta.com/stanford/, rebuilt on every push to `main` (settings in `vercel.json`; the build writes to `dist/stanford/`).

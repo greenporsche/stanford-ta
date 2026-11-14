@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/check-public-build.mjs",
+    "build": "vite build --outDir dist/stanford --emptyOutDir && node scripts/check-public-build.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
