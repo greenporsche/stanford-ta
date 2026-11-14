@@ -234,12 +234,13 @@ function OfferingHistory({ id, history, currentTitle, codes }) {
     </div>
   )
   // Students enrolled that term (all cross-listed codes together; the split is in the tooltip).
-  // In the newest catalogue year a 0 usually means enrolment has not opened yet.
+  // Shown as reported: a 0 is the catalogue's count, not a claim about whether enrolment is open.
+  // No count in the record shows nothing.
   const enrolled = (y, t) => {
     const e = yrs[y]?.enrolment?.[t]
     if (!e) return null
     const split = Object.entries(e.by_code).map(([c, n]) => `${c} ${n}`).join(' · ')
-    const text = e.enrolled > 0 ? `${e.enrolled.toLocaleString('en-US')} enrolled` : y === checked[0] ? 'none enrolled yet' : '0 enrolled'
+    const text = `${e.enrolled.toLocaleString('en-US')} enrolled`
     return <span className="history-enrolled" title={`Enrolled, from Explore Courses: ${split}`}>{text}</span>
   }
   // Wide panel: one column per season, so each term's teachers line up down the years.
