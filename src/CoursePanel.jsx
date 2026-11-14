@@ -233,6 +233,15 @@ function OfferingHistory({ id, history, currentTitle, codes }) {
       {renamed[y].oldest !== renamed[y].newest ? ` (${renamed[y].oldest} to ${renamed[y].newest})` : ''}
     </div>
   )
+  // Students enrolled that term (all cross-listed codes together; the split is in the tooltip).
+  // In the newest catalogue year a 0 usually means enrolment has not opened yet.
+  const enrolled = (y, t) => {
+    const e = yrs[y]?.enrolment?.[t]
+    if (!e) return null
+    const split = Object.entries(e.by_code).map(([c, n]) => `${c} ${n}`).join(' · ')
+    const text = e.enrolled > 0 ? `${e.enrolled.toLocaleString('en-US')} enrolled` : y === checked[0] ? 'none enrolled yet' : '0 enrolled'
+    return <span className="history-enrolled" title={`Enrolled, from Explore Courses: ${split}`}>{text}</span>
+  }
   // Wide panel: one column per season, so each term's teachers line up down the years.
   const gridSeasons = SEASONS.filter((t) => rows.some((y) => yrs[y].scheduled.includes(t)))
   return (
@@ -267,7 +276,7 @@ function OfferingHistory({ id, history, currentTitle, codes }) {
                 <tr>
                   <th scope="row">{y}</th>
                   {gridSeasons.map((t) => (
-                    <td key={t}>{v.scheduled.includes(t) ? v.teaching?.[t]?.join(', ') || '—' : ''}</td>
+                    <td key={t}>{v.scheduled.includes(t) && <>{v.teaching?.[t]?.join(', ') || '—'}{enrolled(y, t)}</>}</td>
                   ))}
                 </tr>
                 {renamed[y] && (
@@ -295,7 +304,7 @@ function OfferingHistory({ id, history, currentTitle, codes }) {
                   {terms.map((t) => (
                     <div key={t} className="history-term">
                       <span className="meta-chip term">{SEASON_SHORT[t]}</span>
-                      <span className="history-who">{v.teaching?.[t]?.join(', ') || '—'}</span>
+                      <span className="history-who">{v.teaching?.[t]?.join(', ') || '—'}{enrolled(y, t)}</span>
                     </div>
                   ))}
                 </td>
@@ -309,7 +318,8 @@ function OfferingHistory({ id, history, currentTitle, codes }) {
         <button className="more" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${offered.length} years`}</button>
       )}
       <p className="muted tiny">
-        Recorded scheduled terms in the Explore Courses catalogues for {range}. A first record here is not
+        Recorded scheduled terms in the Explore Courses catalogues for {range}, with the students enrolled in each
+        term's main sections (all of its course codes together). A first record here is not
         necessarily when the course began, and past terms do not promise future ones.
       </p>
     </section>

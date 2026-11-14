@@ -10,6 +10,8 @@ git-ignored), so a rerun only fetches what is missing. --workers lookups run at 
 to overlap the server's response time, but requests never start more often than one
 per --delay seconds in total (at most 2 a second by default). For each course and year it searches the course's own code first, then its
 other codes, and keeps the first record with scheduled terms (see match_in_year).
+Enrolment per term is the students in the term's primary sections, added up over the
+course's cross-listed codes (see enrolment()).
 
 Being listed in a catalogue is not the same as being offered: "scheduled" holds
 only the terms with class sections in that year. The search covers --oldest to
@@ -50,6 +52,40 @@ def teaching_by_term(course):
     return {t: n for t, n in out.items() if n}
 
 
+def primary_enrolment(course):
+    """{'Autumn': 374, ...}: students enrolled in each term's primary sections. Sections are
+    summed per component (two lecture sections add up) and the largest component is taken,
+    so discussion or lab sections, which the same students also join, are not counted twice."""
+    by_term = {}
+    for sec in course.iter("section"):
+        term = (sec.findtext("term") or "").split(" ", 1)[-1]
+        n = sec.findtext("numEnrolled")
+        if not term or n is None or not n.strip().isdigit():
+            continue
+        comp = by_term.setdefault(term, {})
+        key = sec.findtext("component") or ""
+        comp[key] = comp.get(key, 0) + int(n)
+    return {t: max(c.values()) for t, c in by_term.items()}
+
+
+def enrolment(n, found, year, delay):
+    """Each scheduled term's enrolment for the course in one year, added up over its codes:
+    a cross-listed course keeps separate counts under each code (CS229 and STATS229).
+    Another code's record counts only if its title matches the matched record's, since a
+    code can belong to a different course in some years. Returns {term: {"enrolled": total,
+    "by_code": {code: count}}}."""
+    out = {}
+    for code in ec.lookup_order(n):
+        c = ec.exact(ec.fetch(code, year, delay), {code}, prefer=code)
+        if c is None or not ec.same_title(c.findtext("title"), found.findtext("title")):
+            continue
+        for term, k in primary_enrolment(c).items():
+            e = out.setdefault(term, {"enrolled": 0, "by_code": {}})
+            e["enrolled"] += k
+            e["by_code"][code] = k
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--current", default="20262027")
@@ -76,6 +112,7 @@ def main():
                 "title": html.unescape(found.findtext("title") or ""),  # the name it had that year
                 "scheduled": [t.split(" ", 1)[1] for t in terms],  # '2024-2025 Winter' -> 'Winter'
                 "teaching": teaching_by_term(found),
+                "enrolment": enrolment(n, found, year, args.delay),  # git-ignored output only
             }
         return n["id"], per_year
 
