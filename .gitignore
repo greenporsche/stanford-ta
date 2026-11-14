@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.claude/
+.codex/
+.gemini/
+.lets-all-chat/
+.mcp.json
+CLAUDE.local.md
+src/local/
+.cache/
+tools/local/
+scripts/local-forbidden.txt

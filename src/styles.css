@@ -1,0 +1,678 @@
+/*
+ * Four colour looks: Paper (default),
+ * Dark paper (the default when the computer is in dark mode), Calm and Night. theme.js
+ * sets data-look on <html>. Only colours and shadows change between looks; the font and
+ * card shape stay the same. Subject colours stay the same in every look.
+ */
+:root,
+:root[data-look="paper"] {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-title: var(--font-sans); /* one font in every look */
+  --bg: #f4efe6;
+  --dot: #e2d9c8;
+  --surface: #fffdf8;
+  --text: #2b2620;
+  --muted: #6f6556;
+  --line: #e4dccd;
+  --accent: #1f6f78;
+  --hit: #e3f0ef;
+  --lift: 0%; /* how far subject-coloured text moves toward --text */
+  --radius-card: 8px; /* one card shape in every look */
+  --shadow-card: 0 1px 0 #e4dccd, 0 2px 6px rgb(60 45 20 / 6%);
+  --shadow-card-hover: 0 1px 0 #e4dccd, 0 8px 18px rgb(60 45 20 / 12%);
+  color-scheme: light;
+  font-family: var(--font-sans);
+}
+:root[data-look="dark-paper"] {
+  --bg: #1d1915;
+  --dot: #2e2822;
+  --surface: #26211b;
+  --text: #efe6d6;
+  --muted: #b3a690;
+  --line: #3a332b;
+  --accent: #7cc4c9;
+  --hit: #1c3134;
+  --lift: 45%;
+  --shadow-card: 0 1px 0 rgb(255 240 220 / 4%) inset, 0 4px 14px rgb(0 0 0 / 40%);
+  --shadow-card-hover: 0 1px 0 rgb(255 240 220 / 6%) inset, 0 10px 26px rgb(0 0 0 / 55%);
+  color-scheme: dark;
+}
+:root[data-look="calm"] {
+  --bg: #f6f7f9;
+  --dot: #d9dde3;
+  --surface: #ffffff;
+  --text: #18212f;
+  --muted: #5d6878;
+  --line: #e3e7ec;
+  --accent: #4f46e5;
+  --hit: #eef0ff;
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 6%), 0 4px 12px rgb(16 24 40 / 6%);
+  --shadow-card-hover: 0 2px 4px rgb(16 24 40 / 8%), 0 12px 28px rgb(16 24 40 / 12%);
+}
+:root[data-look="night"] {
+  --bg: #0d1117;
+  --dot: #1f2733;
+  --surface: #161b22;
+  --text: #e6edf3;
+  --muted: #8b98a8;
+  --line: #2a3340;
+  --accent: #7aa2ff;
+  --hit: #1a2440;
+  --lift: 45%;
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 4%) inset, 0 6px 18px rgb(0 0 0 / 35%);
+  --shadow-card-hover: 0 1px 0 rgb(255 255 255 / 6%) inset, 0 12px 30px rgb(0 0 0 / 50%);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+/* The app fills the screen and scrolls inside its own panes, so the page itself never scrolls.
+   Known issue: Chrome on iPad keeps its landscape viewport after the device turns (window
+   height and CSS viewport stay landscape, seen with the ?debug readout); Safari is fine. */
+html, body { overflow: hidden; }
+body { background: var(--bg); color: var(--text); }
+button { font: inherit; color: inherit; cursor: pointer; }
+a { color: var(--accent); }
+
+.app { display: flex; flex-direction: column; height: 100%; }
+.app > header { /* the top bar only, not the course panel's header */
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+  padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--surface);
+}
+.brand h1 { font-size: 18px; margin: 0; }
+.disclaimer { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.filters button, .atlas-link, .atlas-bar button {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 12px; font-size: 13px;
+}
+.filters button.on, .atlas-bar nav button.on { background: var(--text); color: var(--surface); border-color: var(--text); }
+.filters .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--stream); }
+.atlas-link { margin-left: auto; }
+
+.search { position: relative; flex: 1 1 260px; max-width: 380px; }
+.search input {
+  width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--bg); color: var(--text); font-size: 14px;
+}
+.hits {
+  position: absolute; z-index: 20; top: 100%; left: 0; right: 0; margin: 4px 0 0; padding: 4px;
+  list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0,0,0,.15); max-height: 60vh; overflow: auto;
+}
+.hits button { width: 100%; text-align: left; border: 0; background: none; padding: 6px 8px; border-radius: 6px; font-size: 13px; }
+.hits button:hover { background: var(--bg); }
+
+main { flex: 1; display: flex; min-height: 0; }
+.map { flex: 1; position: relative; min-width: 0; }
+.react-flow { background: var(--bg); }
+.react-flow__node-route, .react-flow__node-heading { pointer-events: none; }
+
+.heading { white-space: nowrap; color: var(--stream); font-weight: 700; }
+.heading.level-1 { font-size: 30px; border-bottom: 3px solid var(--stream); padding-bottom: 4px; }
+.heading.level-2 { font-size: 18px; color: var(--text); }
+
+.route {
+  width: 100%; height: 100%; border-radius: 10px;
+  border: 1px solid var(--line); border-left: 4px solid var(--stream);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+.route.kind-extra { border-left-color: var(--muted); border-style: dashed; }
+.route-label { padding: 6px 12px; font-size: 13px; color: var(--muted); font-weight: 600; }
+
+.course {
+  border-radius: 8px; padding: 6px 8px 9px; background: var(--surface);
+  border: 1px solid var(--line); border-top: 4px solid var(--stream);
+  font-size: 12px; overflow: hidden; transition: opacity .15s;
+}
+.course:hover { box-shadow: 0 2px 10px rgba(0,0,0,.15); }
+.course-top { display: flex; gap: 6px; align-items: baseline; }
+.course .code { font-weight: 700; font-size: 13px; }
+.course .markers { font-size: 11px; }
+.course .step { margin-left: auto; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.course .title { color: var(--muted); line-height: 1.25; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.course.faded { opacity: .5; border-style: dashed; }
+.course.external { border-top-color: var(--muted); }
+.course.role-dim { opacity: .22; }
+.course.role-selected { outline: 3px solid var(--stream); outline-offset: 2px; opacity: 1; }
+.course.role-prereq { outline: 2px solid var(--text); opacity: 1; }
+.course.role-dependent { outline: 2px dashed var(--muted); opacity: .9; }
+
+.react-flow__edge.edge-in path.react-flow__edge-path { stroke: var(--text); stroke-width: 2.2; }
+.react-flow__edge.edge-in.type-recommended path.react-flow__edge-path { stroke-dasharray: 7 5; }
+.react-flow__edge.edge-in.type-judged path.react-flow__edge-path { stroke-dasharray: 2 4; }
+.react-flow__edge.edge-in.alt path.react-flow__edge-path { stroke: #b07d12; stroke-width: 1.6; }
+.react-flow__edge.edge-out path.react-flow__edge-path { stroke: var(--muted); stroke-width: 1.2; opacity: .7; }
+.react-flow__edge-textbg { fill: var(--surface); }
+.react-flow__edge-text { fill: var(--text); font-size: 11px; }
+
+.legend {
+  position: absolute; right: 12px; bottom: 24px; z-index: 5; max-width: 360px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 12px;
+}
+.legend ul { margin: 6px 0 0; padding-left: 16px; }
+.legend li { margin: 3px 0; }
+.legend-toggle { border: 0; background: none; padding: 0; font-weight: 600; font-size: 12px; }
+.sw { display: inline-block; width: 22px; height: 0; border-top: 2px solid var(--text); vertical-align: middle; margin: 0 2px 0 6px; }
+.sw-rec { border-top-style: dashed; }
+.sw-alt { border-top-color: #b07d12; }
+
+.panel {
+  width: 400px; max-width: 100%; overflow: auto; padding: 16px 18px 40px; position: relative;
+  background: var(--surface); border-left: 1px solid var(--line); font-size: 14px; line-height: 1.45;
+}
+.panel h2 { margin: 0 28px 2px 0; font-size: 20px; }
+.panel h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 18px 0 6px; }
+.ptitle { margin: 0 0 8px; font-size: 16px; }
+.close { position: absolute; right: 10px; top: 8px; border: 0; background: none; font-size: 24px; line-height: 1; }
+.muted { color: var(--muted); }
+.membership { margin: 6px 0; font-size: 13px; }
+.chip { display: inline-block; background: var(--stream); color: #fff; border-radius: 999px; padding: 0 8px; font-size: 11px; font-weight: 600; }
+.entry-link { display: inline-block; margin-left: 6px; border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 1px 8px; font-size: 12px; }
+.req { margin: 6px 0 10px; }
+.req-label { font-weight: 600; }
+.expr-all { margin: 4px 0; padding-left: 18px; }
+.expr-all li { margin: 3px 0; }
+.one-of { font-style: italic; color: var(--muted); }
+.or { color: var(--muted); }
+.code-link {
+  border: 1px solid var(--line); border-left: 3px solid var(--stream, var(--muted)); background: var(--bg);
+  border-radius: 5px; padding: 0 6px; font-size: 13px; font-weight: 600; margin: 1px 0;
+}
+.code-link.outside { font-weight: 400; }
+.leads { display: flex; flex-wrap: wrap; gap: 4px; }
+.source { font-size: 13px; margin-top: 8px; }
+blockquote { margin: 6px 0; padding: 6px 10px; border-left: 3px solid var(--line); color: var(--muted); background: var(--bg); }
+.links { padding-left: 18px; margin: 4px 0; font-size: 13px; }
+.links li { margin: 4px 0; word-break: break-word; }
+
+.atlas { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: flex; flex-direction: column; }
+.atlas-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.atlas-bar nav { display: flex; gap: 6px; flex-wrap: wrap; }
+.atlas-bar .primary { margin-left: auto; background: var(--text); color: var(--surface); border-color: var(--text); }
+.atlas-body { flex: 1; overflow: auto; padding: 16px max(16px, calc((100% - 860px) / 2)) 80px; line-height: 1.55; font-size: 15px; }
+.atlas-body table { border-collapse: collapse; }
+.atlas-body td, .atlas-body th { border: 1px solid var(--line); padding: 4px 8px; }
+.atlas-body li.hit { background: var(--hit); border-radius: 6px; scroll-margin-top: 12px; }
+
+/* Phones, and tablets held upright: the course panel sits under the map, not beside it. */
+@media (max-width: 760px), (orientation: portrait) and (any-pointer: coarse) {
+  main { flex-direction: column; }
+  .panel { width: 100%; max-height: 55%; border-left: 0; border-top: 1px solid var(--line); }
+}
+@media (max-width: 760px) {
+  .legend { display: none; }
+  .atlas-link { margin-left: 0; }
+}
+
+.route .react-flow__handle, .course .react-flow__handle { opacity: 0; width: 4px; height: 4px; min-width: 0; min-height: 0; border: 0; }
+
+.home-link { color: inherit; text-decoration: none; }
+.chooser { flex: 1; overflow: auto; padding: 32px max(16px, calc((100% - 960px) / 2)); display: block; }
+.chooser h2 { margin: 0 0 6px; font-size: 24px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 20px 0; }
+.card {
+  display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 12px; text-decoration: none; color: var(--text);
+  background: var(--surface); border: 1px solid var(--line); border-top: 6px solid var(--stream);
+}
+.card:hover { box-shadow: 0 4px 18px rgba(0,0,0,.12); }
+.card-title { font-size: 20px; font-weight: 700; color: var(--stream); }
+.card-stats { font-size: 14px; }
+.card-start { font-size: 13px; color: var(--muted); }
+.small { font-size: 13px; }
+
+.focus-wrap { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.focus-wrap .react-flow { flex: 1; }
+.focus-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.focus-bar button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+.focus-bar button.on { background: var(--text); color: var(--surface); }
+.focus-title { font-size: 14px; }
+.focus-note { margin: 8px 12px 0; color: var(--muted); font-size: 13px; }
+.route.kind-oneof { border: 2px solid #b07d12; border-left-width: 2px; }
+.route.kind-oneof .route-label { color: #b07d12; text-transform: uppercase; letter-spacing: .05em; font-size: 12px; }
+.route.kind-allof { border: 2px solid var(--text); }
+.course.big { transform: scale(1.15); transform-origin: left center; }
+.course.rec { border-style: dashed; }
+
+/* Hover preview in the side panel, and the pinned card while another is lit. */
+.preview-note { margin: 0 28px 8px 0; font-size: 12px; color: var(--muted); font-style: italic; }
+.course.pinned { box-shadow: 0 0 0 3px var(--stream); opacity: 1; }
+
+.description { margin: 0 0 4px; }
+
+/* Subject-coloured text: the subject colour itself in light mode, lightened in dark mode. */
+.heading.level-1, .card-title { color: color-mix(in srgb, var(--stream), var(--text) var(--lift)); }
+
+/* Map key: × hides it, the "Key" button brings it back. */
+.legend-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.legend-close { border: 0; background: none; font-size: 20px; line-height: 1; padding: 0 2px; color: var(--muted); }
+.legend-close:hover { color: var(--text); }
+.legend-show {
+  position: absolute; right: 12px; bottom: 24px; z-index: 5;
+  border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 12px; font-size: 13px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.12);
+}
+@media (max-width: 760px) { .legend-show { display: none; } }
+
+/* ---- Course panel: tinted by the course's subject ---- */
+.panel {
+  padding: 0 0 40px; font-size: 14.5px; line-height: 1.6;
+  --tint: color-mix(in srgb, var(--stream) 9%, var(--surface));
+  --tint-strong: color-mix(in srgb, var(--stream) 22%, var(--surface));
+  --stream-text: color-mix(in srgb, var(--stream), var(--text) var(--lift));
+}
+.panel-head {
+  position: relative; padding: 18px 20px 16px;
+  background: linear-gradient(160deg, var(--tint-strong), var(--tint) 55%, var(--surface));
+  border-bottom: 1px solid color-mix(in srgb, var(--stream) 30%, var(--line));
+}
+.panel-head::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 5px; background: var(--stream); }
+.panel .close { top: 12px; right: 12px; }
+.panel h2 { margin: 2px 32px 2px 0; font-size: 26px; letter-spacing: -0.015em; color: var(--stream-text); }
+.panel h2 .markers { font-size: 18px; }
+.panel .ptitle { margin: 0 0 12px; font-size: 17px; font-weight: 500; line-height: 1.35; color: var(--text); }
+.panel .head-note { margin: 0; font-size: 13px; color: var(--muted); }
+.panel .where { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.panel .membership { margin: 0; font-size: 13px; line-height: 1.45; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.panel .chip { flex: none; }
+.panel .route-path { flex: 1 1 180px; }
+.panel .entry-link { margin: 0; border: 0; background: none; padding: 0; color: var(--stream-text); font-weight: 600; font-size: 12.5px; }
+.panel .entry-link:hover { text-decoration: underline; }
+.panel .preview-note { margin: 0 32px 6px 0; }
+
+.panel > section {
+  margin: 14px 14px 0; padding: 12px 14px 12px;
+  background: var(--tint); border-radius: 12px; border: 1px solid color-mix(in srgb, var(--stream) 14%, var(--line));
+}
+.panel > section > h3 {
+  margin: 0 0 8px; font-size: 12px; letter-spacing: .07em; color: var(--stream-text);
+  display: flex; align-items: center; gap: 8px;
+}
+.panel > section > h3::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--stream); }
+.panel > section p { margin: 0 0 6px; }
+.panel .description { color: var(--text); max-width: 62ch; }
+.panel .description.clamped { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.panel .more { border: 0; background: none; padding: 0; margin: 0 0 8px; color: var(--stream-text); font-weight: 600; font-size: 13px; }
+.panel .meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 6px; }
+.panel .meta-chip {
+  font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px;
+  background: var(--tint-strong); color: var(--stream-text);
+}
+.panel .meta-chip.term { font-weight: 500; background: var(--surface); border: 1px solid color-mix(in srgb, var(--stream) 25%, var(--line)); color: var(--text); }
+.panel .tiny { font-size: 11.5px; margin: 4px 0 0; }
+.panel .step-badge {
+  display: inline-block; font-weight: 700; font-size: 13px; padding: 1px 10px; border-radius: 999px;
+  background: var(--stream); color: #fff; margin-right: 4px;
+}
+.panel blockquote { background: var(--surface); border-left-color: var(--stream); border-radius: 0 8px 8px 0; font-size: 13.5px; }
+.panel .links a { color: var(--stream-text); }
+.panel .req-label { color: var(--text); }
+.panel /* Each subject the course belongs to: chip and atlas link on top, route path below. */
+.panel .where { gap: 8px; }
+.panel .membership {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 10px;
+  padding: 8px 10px; border-radius: 10px;
+  background: color-mix(in srgb, var(--stream) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--stream) 22%, transparent);
+}
+.panel .membership .chip { grid-row: 1; grid-column: 1; }
+.panel .membership .entry-link { grid-row: 1; grid-column: 2; justify-self: end; color: color-mix(in srgb, var(--stream), var(--text) var(--lift)); }
+.panel .membership .route-path { grid-row: 2; grid-column: 1 / -1; line-height: 1.4; }
+
+.panel h4.sub { font-size: 12.5px; margin: 10px 0 4px; color: var(--stream-text); }
+.panel .objectives { margin: 0 0 6px; padding-left: 18px; font-size: 13.5px; }
+.panel .objectives li { margin: 2px 0; }
+
+/* Development-only evaluation section: visibly marked as local. */
+.panel > section.local-eval { border-style: dashed; }
+.local-note { font-size: 12px; font-weight: 600; color: var(--muted); margin: 0 0 6px !important; }
+.eval-breakdown { list-style: none; margin: 4px 0 6px; padding: 0; font-size: 13px; }
+.eval-breakdown li { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; padding: 3px 0; border-top: 1px solid var(--line); }
+.eval-breakdown li .muted { grid-column: 1 / -1; font-size: 12px; }
+
+
+/* Look details: title font, card corners and shadows, canvas dots. */
+.brand h1, .panel h2, .heading.level-1, .chooser h2, .card-title, .atlas-body h1, .atlas-body h2 { font-family: var(--font-title); }
+.course { border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.course:hover { box-shadow: var(--shadow-card-hover); }
+.react-flow, .react-flow.dark { --xy-background-pattern-dots-color-default: var(--dot); }
+
+/* Look menu: one button, a small list of the four looks. */
+.look-menu { position: relative; }
+.look-button {
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface);
+  border-radius: 999px; padding: 5px 12px; font-size: 13px;
+}
+.look-button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.look-button svg .fill { fill: currentColor; stroke: none; }
+.look-list {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; list-style: none; margin: 0; padding: 4px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / 18%); min-width: 150px;
+}
+.look-list button { width: 100%; text-align: left; border: 0; background: none; padding: 6px 10px; border-radius: 6px; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+.look-list button:hover { background: var(--bg); }
+.look-list button[aria-pressed="true"] { font-weight: 700; }
+.look-swatch { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--line); flex: none; }
+
+/* Focus arrow beside the course code (replaces the "Focus on this course" button). */
+.panel h2 .focus-arrow {
+  margin-left: 6px; border: 0; background: var(--stream); color: #fff; border-radius: 999px;
+  width: 30px; height: 30px; font-size: 18px; font-weight: 900; line-height: 30px; padding: 0;
+  vertical-align: 3px; box-shadow: 0 2px 8px color-mix(in srgb, var(--stream) 35%, transparent);
+}
+.panel h2 .focus-arrow:hover { filter: brightness(1.1); transform: translateX(2px); }
+.panel h2 .focus-arrow:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---- Sidebar type scale: two text sizes throughout, smaller than before ----
+   --panel-text for everything you read (description, routes, prerequisites, links, quotes,
+   objectives, evaluations); --panel-small for chips, notes and source lines. */
+.panel { --panel-text: 13px; --panel-small: 12px; font-size: var(--panel-text); line-height: 1.55; }
+.panel h2 { font-size: 22px; }
+.panel h2 .markers { font-size: 15px; }
+.panel .ptitle { font-size: 15px; }
+.panel > section > h3 { font-size: 11px; }
+.panel h4.sub, .panel .panel .description, .panel .membership, .panel .req, .panel .links, .panel blockquote, .panel .objectives,
+.panel .eval-breakdown, .panel .code-link, .panel .source, .panel .head-note,
+.panel > section p { font-size: var(--panel-text); }
+.panel .chip, .panel .meta-chip, .panel .entry-link, .panel .more, .panel .small, .panel .tiny, .panel .muted.small,
+.panel .preview-note, .panel .local-note, .panel .eval-breakdown li .muted, .panel .step-badge { font-size: var(--panel-small); }
+.eval-summary { margin-bottom: 10px; }
+.eval-summary li:first-child { border-top: 0; }
+.panel .step-line { margin-bottom: 10px; }
+.about-estimates summary { cursor: pointer; font-size: var(--panel-small); color: var(--muted); }
+.about-estimates p { margin: 4px 0 0; font-size: var(--panel-small); color: var(--muted); }
+.panel .copy-record {
+  float: right; margin: -2px 0 0 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+  border-radius: 6px; padding: 1px 6px; font-size: var(--panel-small); line-height: 1.5;
+}
+.panel .copy-record:hover { border-color: var(--stream); }
+.panel .chip-step { margin-left: 2px; font-weight: 500; font-size: 11px; color: var(--muted); }
+.panel .copy-record.failed { border-color: #b3261e; color: #b3261e; }
+
+/* Related course numbers: off-map members are links to the official catalogue. */
+.panel .family + .family { margin-top: 8px; }
+.panel .code-link.off-map { text-decoration: none; color: var(--muted); border-left-color: var(--line); font-weight: 500; opacity: .85; }
+.panel .code-link.off-map:hover { opacity: 1; color: var(--text); }
+.react-flow__controls-button.scroll-switch span { font-size: 13px; line-height: 1; }
+
+/* Always-present sidebar with a tuck-away arrow on its left edge. */
+.side { position: relative; flex: none; width: 400px; max-width: 100%; display: flex; border-left: 1px solid var(--line); background: var(--surface); }
+.side > .panel { flex: 1; width: auto; border-left: 0; }
+.side.collapsed { width: 30px; }
+.side-toggle {
+  position: absolute; left: -14px; top: 50%; transform: translateY(-50%); z-index: 6;
+  width: 26px; height: 44px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--muted); font-size: 18px; font-weight: 700; line-height: 1; padding: 0; box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
+}
+.side-toggle:hover { color: var(--text); border-color: var(--text); }
+.side-code { writing-mode: vertical-rl; transform: rotate(180deg); margin: 18px auto; font-size: 12px; font-weight: 700; color: var(--muted); }
+.panel-empty { padding: 24px 22px; }
+.panel-empty .empty-title { font-weight: 700; font-size: 15px; margin: 0 0 6px; }
+@media (max-width: 760px), (orientation: portrait) and (any-pointer: coarse) {
+  .side { width: 100%; max-height: 55%; border-left: 0; border-top: 1px solid var(--line); }
+  .side > .panel { max-height: none; min-height: 0; } /* .side holds the height; the panel scrolls inside it */
+  .side.collapsed { width: 100%; max-height: 30px; }
+  .side-toggle { left: 50%; top: -14px; transform: translateX(-50%) rotate(90deg); }
+  .side-code { writing-mode: horizontal-tb; transform: none; margin: 6px auto; }
+}
+
+/* Course chips: code (and step) on top, the course name small underneath. */
+.panel .code-link { display: inline-flex; flex-direction: column; align-items: flex-start; vertical-align: top; padding: 2px 8px 3px; text-align: left; }
+.panel .code-link .chip-main { white-space: nowrap; }
+.panel .code-link .chip-name {
+  font-weight: 400; font-size: 11.5px; line-height: 1.3; color: var(--muted);
+  max-width: 230px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* Who teaches the course, by term, in the panel header. */
+.panel .teaching { margin: -4px 0 12px; font-size: var(--panel-text); }
+.panel .teaching > div { display: grid; grid-template-columns: 96px 1fr; gap: 8px; padding: 1px 0; }
+.panel .teaching dt { color: var(--muted); font-size: var(--panel-small); padding-top: 1px; }
+.panel .teaching dd { margin: 0; }
+
+/* Course chips laid out like the map cards: code left, step pill top right, name below. */
+.panel .code-link { display: inline-grid; grid-template-columns: auto auto; column-gap: 10px; align-items: baseline; justify-content: space-between; min-width: 150px; }
+.panel .code-link .chip-main { grid-column: 1; grid-row: 1; }
+.panel .code-link .chip-step {
+  grid-column: 2; grid-row: 1; justify-self: end; margin: 0;
+  font-size: 10.5px; font-weight: 600; color: var(--muted); padding: 0 7px; border-radius: 999px;
+  border: 1px solid var(--line); background: color-mix(in srgb, var(--muted) 10%, transparent); white-space: nowrap;
+}
+.panel .code-link .chip-note { font-weight: 500; }
+.panel .code-link .chip-name { grid-column: 1 / -1; grid-row: 2; max-width: 260px; }
+
+/* Prerequisites: "one of" as a labelled box of stacked options. */
+.panel .expr-all { list-style: none; padding-left: 0; margin: 6px 0; display: flex; flex-direction: column; gap: 8px; }
+.panel .expr-all > li { margin: 0; }
+.panel .one-of-box {
+  border: 1px solid color-mix(in srgb, #b07d12 55%, var(--line)); border-left: 3px solid #b07d12; border-radius: 10px;
+  padding: 6px 10px 8px; background: color-mix(in srgb, #b07d12 6%, transparent);
+}
+.panel .one-of-label { font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #b07d12; margin-bottom: 4px; }
+.panel .one-of-option > .code-link, .panel .one-of-option > .code-text { width: 100%; }
+.panel .or-sep { display: flex; align-items: center; gap: 8px; margin: 3px 0; color: var(--muted); font-size: 11px; font-style: italic; }
+.panel .or-sep::before, .panel .or-sep::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.panel .all-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.panel .all-row .and { margin: 0 6px 0 0; color: var(--muted); font-size: 11px; font-style: italic; }
+.panel .req-one > .code-link { min-width: 200px; }
+.hits .hit-teacher { color: var(--muted); }
+
+/* A "one of" option made of several courses taken together. */
+.panel .all-box { border: 1px dashed var(--line); border-radius: 8px; padding: 4px 8px 6px; }
+.panel .all-label { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+.panel .all-item > .code-link { width: 100%; }
+.panel .and-sep { display: flex; align-items: center; gap: 8px; margin: 2px 0; color: var(--muted); font-size: 11px; font-style: italic; }
+.panel .and-sep::before, .panel .and-sep::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.panel details.source summary { cursor: pointer; color: var(--muted); font-size: var(--panel-small); }
+.panel details.source[open] summary { margin-bottom: 4px; }
+.panel .source-plain { color: var(--muted); font-size: var(--panel-small); margin: 6px 0 0; }
+
+/* Lighter subject bars: thinner and softened, still in the subject's colour. Selected and
+   highlighted cards keep their full-strength outlines. */
+.route { border-left: 2px solid color-mix(in srgb, var(--stream) 60%, transparent); }
+.route.kind-extra { border-left: 2px dashed color-mix(in srgb, var(--muted) 60%, transparent); }
+.course { border-top: 2px solid color-mix(in srgb, var(--stream) 65%, transparent); }
+.course.external { border-top-color: color-mix(in srgb, var(--muted) 60%, transparent); }
+.panel .code-link { border-left: 2px solid color-mix(in srgb, var(--stream, var(--muted)) 65%, transparent); }
+
+/* Options stack with a small gap; the box label ("One of", "Both of these") says or/and. */
+.panel .one-of-box, .panel .all-box { display: flex; flex-direction: column; gap: 4px; }
+.panel .one-of-label, .panel .all-label { margin-bottom: 0; }
+
+/* Every course card in the sidebar spans the full width, so they all line up. */
+.panel .code-link, .panel .code-text { display: grid; width: 100%; min-width: 0; }
+.panel .leads { display: flex; flex-direction: column; gap: 4px; }
+.panel .code-link .chip-name { max-width: none; }
+.panel .expr-all > li > .code-link { width: 100%; }
+.panel .req-one > .code-link { min-width: 0; }
+/* More breathing room between the sidebar's section cards. */
+.panel > section { margin-top: 22px; }
+.panel > section:last-child { margin-bottom: 8px; }
+
+/* Lectures and materials: clean title, short description underneath, room between items. */
+.panel .material-list { list-style: none; padding-left: 0; margin: 2px 0 4px; display: flex; flex-direction: column; gap: 10px; }
+.panel .material-list li { margin: 0; line-height: 1.4; }
+.panel .material-list a { font-weight: 600; text-decoration: none; }
+.panel .material-list a:hover { text-decoration: underline; }
+.panel .link-ctx {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  margin-top: 2px; font-size: var(--panel-small); color: var(--muted);
+}
+
+/* Lighter route rows on the map: a faint fill and soft edges (the coloured left bar is unchanged). */
+.route { background: color-mix(in srgb, var(--surface) 35%, transparent); }
+.route:not(.kind-oneof):not(.kind-allof) {
+  border-top-color: color-mix(in srgb, var(--line) 70%, transparent);
+  border-right-color: color-mix(in srgb, var(--line) 70%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+/* Route labels stay on one line; the box is sized for them, and "…" is only a safety net. */
+.route-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Map pages: no browser back/forward on a sideways swipe (class set by App while a map shows). */
+html.no-swipe-nav, html.no-swipe-nav body, html.no-swipe-nav .map, html.no-swipe-nav .react-flow { overscroll-behavior-x: none; }
+
+/* Home page. */
+.chooser { padding-top: 40px; padding-bottom: 48px; }
+.chooser .hero { max-width: 720px; margin-bottom: 8px; }
+.chooser .hero h2 { font-size: 28px; line-height: 1.25; margin: 0 0 10px; }
+.chooser .hero p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--muted); }
+.cards { margin: 28px 0 32px; }
+.card { gap: 10px; padding: 20px; transition: transform .15s, box-shadow .15s; }
+.card:hover { transform: translateY(-2px); }
+.card-sections { display: flex; flex-wrap: wrap; gap: 6px; }
+.card-tag {
+  font-size: 12px; padding: 2px 9px; border-radius: 999px; color: var(--text);
+  background: color-mix(in srgb, var(--stream) 12%, transparent); border: 1px solid color-mix(in srgb, var(--stream) 30%, transparent);
+}
+.card-tag.more-tag { color: var(--muted); background: none; }
+.card-cta { margin-top: auto; padding-top: 4px; font-size: 14px; font-weight: 600; color: color-mix(in srgb, var(--stream), var(--text) var(--lift)); }
+.chooser .how { max-width: 720px; }
+.chooser .how h3 { font-size: 13px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+.chooser .how ol { margin: 0 0 12px; padding-left: 20px; line-height: 1.7; font-size: 14.5px; }
+.chooser-foot { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--line); max-width: 720px; line-height: 1.6; }
+
+/* ---- Top bar: calmer, one rhythm ---- */
+.app > header { gap: 10px 22px; padding: 10px 18px; min-height: 58px; }
+.brand h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
+.disclaimer { font-size: 11px; margin-top: 1px; opacity: .85; }
+
+/* Search: rounded field with a magnifier. */
+.search { flex: 1 1 240px; max-width: 340px; }
+.search input {
+  border-radius: 999px; padding: 7px 14px 7px 34px; border-color: transparent; font-size: 13.5px;
+  background: color-mix(in srgb, var(--text) 6%, var(--surface))
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23888' stroke-width='2'%3E%3Ccircle cx='9' cy='9' r='6'/%3E%3Cpath d='M14 14l4 4' stroke-linecap='round'/%3E%3C/svg%3E")
+    no-repeat 12px center / 15px;
+}
+.search input:focus { outline: none; border-color: var(--line); background-color: var(--surface); }
+
+/* Subjects: one segmented control instead of three separate pills. */
+.filters.segmented { gap: 0; padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--text) 6%, var(--surface)); flex-wrap: nowrap; }
+.filters.segmented button { border: 0; background: none; border-radius: 999px; padding: 5px 13px; color: var(--muted); white-space: nowrap; }
+.filters.segmented button:hover { color: var(--text); }
+.filters.segmented button.on {
+  color: var(--text); border: 0;
+  background: color-mix(in srgb, var(--stream) 22%, var(--surface));
+  box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+}
+
+/* Right side: a quiet text link and the look button, together at the end. */
+.top-right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.atlas-link { margin-left: 0; border: 0; background: none; color: var(--muted); padding: 6px 10px; }
+.atlas-link:hover { color: var(--text); }
+.look-button { border-color: transparent; background: none; color: var(--muted); }
+.look-button:hover, .look-button[aria-expanded="true"] { color: var(--text); background: color-mix(in srgb, var(--text) 6%, var(--surface)); }
+@media (max-width: 760px) { .filters.segmented { flex-wrap: wrap; } .top-right { margin-left: 0; } }
+
+/* Offering history table. */
+.panel .history-table { width: 100%; border-collapse: collapse; margin: 8px 0 4px; font-size: var(--panel-small); }
+.panel .history-table th { text-align: left; font-weight: 600; color: var(--muted); padding: 4px 8px 4px 0; white-space: nowrap; vertical-align: top; width: 64px; }
+.panel .history-table td { padding: 3px 0; border-top: 1px solid var(--line); vertical-align: top; }
+.panel .history-table tr:first-child td, .panel .history-table tr:first-child th { border-top: 0; }
+.panel .history-table th { border-top: 1px solid var(--line); }
+.panel .history-terms { white-space: nowrap; padding-right: 8px !important; width: 1%; }
+.panel .history-terms .meta-chip { font-size: 10.5px; padding: 0 6px; margin-right: 3px; }
+.panel .history-who { color: var(--text); }
+
+.panel .history-term { display: grid; grid-template-columns: 40px 1fr; gap: 6px; align-items: baseline; padding: 1px 0; }
+.panel .history-term .meta-chip { font-size: 10.5px; padding: 0 6px; text-align: center; }
+.panel .history-name { font-size: 11.5px; font-style: italic; color: var(--muted); margin: 1px 0 3px; }
+.panel .eval-summary li .as-recorded { grid-column: 1 / -1; font-size: 11.5px; color: var(--muted); }
+.panel .eval-summary .row-note { display: block; font-size: 11px; color: var(--muted); }
+.panel .eval-summary li b { white-space: nowrap; }
+
+/* Resizable course panel: a grip along its inner edge (left beside the map, top under it). */
+.side-grip {
+  position: absolute; z-index: 5; left: -5px; top: 0; bottom: 0; width: 10px;
+  cursor: col-resize; touch-action: none; background: transparent;
+}
+.side-grip::after { /* a thin line that shows on hover, focus and while dragging */
+  content: ''; position: absolute; left: 4px; top: 0; bottom: 0; width: 2px; background: var(--muted); opacity: 0; transition: opacity .15s;
+}
+.side-grip:hover::after, .side-grip:focus-visible::after, .resizing-side .side-grip::after { opacity: .6; }
+.side-grip:focus-visible { outline: none; }
+.resizing-side, .resizing-side * { user-select: none; -webkit-user-select: none; }
+.resizing-side { cursor: col-resize; }
+@media (max-width: 760px), (orientation: portrait) and (any-pointer: coarse) {
+  /* Under the map: a full-width strip along the top, with the usual bottom-sheet handle in the middle. */
+  .side-grip { left: 0; right: 0; top: -10px; bottom: auto; width: auto; height: 24px; cursor: row-resize; }
+  .side-grip::after { left: 50%; top: 9px; bottom: auto; width: 44px; height: 5px; margin-left: -22px; border-radius: 3px; opacity: .45; }
+  .resizing-side { cursor: row-resize; }
+  /* The tuck-away arrow moves to the right so it does not sit on the handle. */
+  /* A finger-sized arrow here: rotated, it shows as 64 wide by 48 tall (over the 44px touch
+     minimum), straddling the panel's top edge at the right, clear of the resize handle. */
+  .side-toggle { left: auto; right: 24px; top: -32px; width: 48px; height: 64px; border-radius: 12px; font-size: 28px; transform: rotate(90deg); }
+}
+
+/* Subject buttons: full names, or Math / CS / AI when the top bar is short of room.
+   With full names the bar needs about 1,413px to stay on one row (measured); below that the
+   short names keep it on one row down to about 1,160px. */
+.filters .short-name { display: none; }
+@media (max-width: 1419px) {
+  .filters .full-name { display: none; }
+  .filters .short-name { display: inline; }
+}
+/* Atlas entries draw their own number beside the name line (see AtlasViewer.jsx). */
+.atlas-body li.numbered-entry { list-style: none; margin-bottom: 16px; }
+.atlas-body li > .entry-head { margin: 0 0 4px; position: relative; }
+.atlas-body li > .entry-head::before {
+  content: attr(data-n); position: absolute; right: 100%; margin-right: .45em; top: 0;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+
+/* Top bar stays on one row: the title block gives way first (its disclaimer wraps to a
+   second line) instead of pushing the Atlas and look buttons onto a row of their own. */
+.app > header .brand { flex: 1 0 300px; max-width: max-content; min-width: 0; }
+
+/* Atlas bar: back and "About the atlas" on the left; the subject switcher on the right, as on the map. */
+.atlas-bar > button.on { background: var(--text); color: var(--surface); border-color: var(--text); }
+.atlas-right { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.atlas-bar .primary { margin-left: 0; }
+.atlas-link.current { color: var(--text); font-weight: 600; }
+.atlas-right .top-right { margin-left: 0; }
+/* In the atlas bar, Atlas ↗ and the look button look exactly as they do on the map (no pill border). */
+.atlas-bar .top-right .atlas-link { border: 0; background: none; color: var(--muted); padding: 6px 10px; }
+.atlas-bar .top-right .atlas-link:hover, .atlas-bar .top-right .atlas-link.current { color: var(--text); }
+.atlas-bar .look-button { border-color: transparent; background: none; color: var(--muted); }
+.atlas-bar .look-button:hover, .atlas-bar .look-button[aria-expanded="true"] { color: var(--text); background: color-mix(in srgb, var(--text) 6%, var(--surface)); }
+
+/* The panel's size, from the --side-w / --side-h preferences set by sideSize.js. CSS alone
+   picks which applies, so turning a tablet needs no script to keep up. The map always
+   keeps 240px beside or above the panel. Must match BOTTOM in sideSize.js. */
+.side:not(.collapsed) { width: max(300px, min(var(--side-w, 400px), calc(100% - 240px))); }
+@media (max-width: 760px), (orientation: portrait) and (any-pointer: coarse) {
+  .side:not(.collapsed) { width: 100%; height: auto; max-height: min(55%, calc(100% - 240px)); }
+  .side.has-height:not(.collapsed) { height: max(25%, min(var(--side-h), calc(100% - 240px))); max-height: none; }
+}
+
+/* Empty panel: the map's sections as links. */
+.section-links { margin-top: 22px; }
+.section-links-title { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+.section-links ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.section-links li { border-bottom: 1px solid var(--line); }
+.section-links button {
+  display: block; width: 100%; text-align: left; border: 0; background: none; color: var(--text);
+  padding: 9px 4px; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.section-links button:hover, .section-links button:focus-visible { background: color-mix(in srgb, var(--text) 5%, var(--surface)); }
+.section-links button.faded { color: var(--muted); font-weight: 500; }
+.section-links button .muted { font-weight: 400; font-size: 12.5px; }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Header: "Last taught" as a caption over the same term | teacher columns as current terms. */
+.panel .teaching-caption { margin: -4px 0 2px; font-size: var(--panel-small); color: var(--muted); }
+.panel .teaching-caption + .teaching { margin-top: 0; }
+
+/* Offering history in a wide panel: a column per season, teachers aligned down the years. */
+.panel .history-grid { table-layout: auto; }
+.panel .history-grid thead th { width: auto; border-top: 0; padding: 0 10px 4px 0; font-size: 11px; font-weight: 600; color: var(--muted); }
+.panel .history-grid thead th:first-child { width: 64px; }
+.panel .history-grid td { padding: 4px 10px 4px 0; color: var(--text); }
+.panel .history-grid .history-name-row th, .panel .history-grid .history-name-row td { border-top: 0; padding-top: 0; }
+
+.viewport-readout {
+  position: fixed; left: 8px; bottom: 8px; z-index: 100; pointer-events: none;
+  background: rgb(0 0 0 / 75%); color: #fff; font: 11px/1.4 ui-monospace, monospace; padding: 6px 8px; border-radius: 6px;
+}
+.viewport-readout .muted { color: #bbb; }
