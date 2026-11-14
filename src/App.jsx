@@ -407,7 +407,7 @@ export default function App() {
       {SHOW_READOUT && <ViewportReadout />}
       <header>
         <div className="brand">
-          <h1><a href="#/" className="home-link">virtualTA · Stanford course map</a></h1>
+          <h1><a href="#/" className="home-link">BeMyTA · Stanford course map</a></h1>
           <p className="disclaimer">
             An unofficial, independent student project. Not affiliated with or endorsed by Stanford University.
           </p>

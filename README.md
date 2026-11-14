@@ -1,4 +1,4 @@
-# virtualTA: an unofficial guide to Stanford courses
+# BeMyTA: an unofficial guide to Stanford courses
 
 A free, interactive map of Stanford's artificial intelligence, mathematics and computer science courses, for anyone studying them on their own: learning routes, prerequisites with their sources, and links to free lectures and materials.
 
