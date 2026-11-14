@@ -202,7 +202,11 @@ function OfferingHistory({ id, history, currentTitle, codes }) {
   for (const y of offered) for (const t of yrs[y].scheduled) counts[t] = (counts[t] || 0) + 1
   const frequent = Object.entries(counts).sort((a, b) => b[1] - a[1])
     .map(([t, n]) => `${t} (${n} ${n === 1 ? 'year' : 'years'})`).join(', ')
-  const rows = all ? offered : offered.slice(0, HISTORY_SHOWN)
+  // Rows: every year with a listed term, cancelled ones included (the summary above counts
+  // only the terms that were not cancelled).
+  const listed = checked.filter((y) => yrs[y]?.scheduled?.length || yrs[y]?.cancelled?.length)
+  const termsOf = (v) => SEASONS.filter((t) => v.scheduled.includes(t) || v.cancelled?.includes(t))
+  const rows = all ? listed : listed.slice(0, HISTORY_SHOWN)
   // The name a year was recorded under, when it differs from today's: shown with the summary
   // dates, because a reused course number may have been a different course then.
   const asRecorded = (v) => {
@@ -237,14 +241,15 @@ function OfferingHistory({ id, history, currentTitle, codes }) {
   // Shown as reported: a 0 is the catalogue's count, not a claim about whether enrolment is open.
   // No count in the record shows nothing.
   const enrolled = (y, t) => {
+    if (yrs[y]?.cancelled?.includes(t)) return <span className="history-enrolled">cancelled</span>
     const e = yrs[y]?.enrolment?.[t]
     if (!e) return null
     const split = Object.entries(e.by_code).map(([c, n]) => `${c} ${n}`).join(' · ')
     const text = `${e.enrolled.toLocaleString('en-US')} enrolled`
-    return <span className="history-enrolled" title={`Enrolled, from Explore Courses: ${split}`}>{text}</span>
+    return <span className="history-enrolled" title={`Enrolment reported by Explore Courses: ${split}`}>{text}</span>
   }
   // Wide panel: one column per season, so each term's teachers line up down the years.
-  const gridSeasons = SEASONS.filter((t) => rows.some((y) => yrs[y].scheduled.includes(t)))
+  const gridSeasons = SEASONS.filter((t) => rows.some((y) => termsOf(yrs[y]).includes(t)))
   return (
     <section ref={sectionRef}>
       <h3>Offering history</h3>
@@ -277,7 +282,7 @@ function OfferingHistory({ id, history, currentTitle, codes }) {
                 <tr>
                   <th scope="row">{y}</th>
                   {gridSeasons.map((t) => (
-                    <td key={t}>{v.scheduled.includes(t) && <>{v.teaching?.[t]?.join(', ') || '—'}{enrolled(y, t)}</>}</td>
+                    <td key={t}>{termsOf(v).includes(t) && <>{v.teaching?.[t]?.join(', ') || '—'}{enrolled(y, t)}</>}</td>
                   ))}
                 </tr>
                 {renamed[y] && (
@@ -295,7 +300,7 @@ function OfferingHistory({ id, history, currentTitle, codes }) {
         <tbody>
           {rows.map((y) => {
             const v = yrs[y]
-            const terms = SEASONS.filter((t) => v.scheduled.includes(t))
+            const terms = termsOf(v)
             return (
               <tr key={y}>
                 <th>{y}</th>
@@ -315,12 +320,14 @@ function OfferingHistory({ id, history, currentTitle, codes }) {
         </tbody>
       </table>
       )}
-      {offered.length > HISTORY_SHOWN && (
-        <button className="more" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${offered.length} years`}</button>
+      {listed.length > HISTORY_SHOWN && (
+        <button className="more" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${listed.length} years`}</button>
       )}
       <p className="muted tiny">
-        Recorded scheduled terms in the Explore Courses catalogues for {range}, with the students enrolled in each
-        term's main sections (all of its course codes together). A first record here is not
+        Recorded scheduled terms in the Explore Courses catalogues for {range}, with the enrolment the catalogue
+        reports for each term's main sections (its course codes added together; a total of enrolments, not of
+        unique students). A term is marked cancelled when the catalogue lists every one of its sections as
+        cancelled. A first record here is not
         necessarily when the course began, and past terms do not promise future ones.
       </p>
     </section>

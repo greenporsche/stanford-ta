@@ -11,7 +11,8 @@ to overlap the server's response time, but requests never start more often than 
 per --delay seconds in total (at most 2 a second by default). For each course and year it searches the course's own code first, then its
 other codes, and keeps the first record with scheduled terms (see match_in_year).
 A year's scheduled terms and teachers are then taken over all of the course's codes whose
-record has the same title (see same_course). Enrolment per term is the students in the term's primary sections, added up over the
+record has the same title (see same_course); a term whose every section the catalogue
+marks as cancelled is listed under "cancelled" instead. Enrolment per term is the students in the term's primary sections, added up over the
 course's cross-listed codes (see enrolment()).
 
 Being listed in a catalogue is not the same as being offered: "scheduled" holds
@@ -81,6 +82,9 @@ def same_course(n, found, year, delay):
     return out
 
 
+CANCELLED = "this class section has been cancelled"
+
+
 def season(term_text):
     return term_text.split(" ", 1)[1]  # '2024-2025 Winter' -> 'Winter'
 
@@ -120,24 +124,29 @@ def main():
                 continue  # not in that year's catalogue
             records = same_course(n, found, year, args.delay)
             # A cross-listed course is sometimes scheduled under only one of its codes in a
-            # term (MATH114 in Winter 2013-14), so a term found only under another code is
-            # added too, but only with evidence of a class: a named teacher or students
-            # enrolled (an empty section with neither is often a placeholder). The matched
-            # record's teachers come first.
-            terms = {season(t.text) for t in found.iter("term") if t.text}
-            teaching = teaching_by_term(found)
+            # term (MATH114 in Winter 2013-14), so a year's terms and teachers are the union
+            # over its codes, the matched record's teachers first. Terms are kept as the
+            # catalogue lists them, with no judgement from a 0 count; a term whose every
+            # section carries the catalogue's cancellation note is listed as cancelled.
+            teaching, status = {}, {}
+            for c in [found] + [c for _, c in records]:
+                for term, names in teaching_by_term(c).items():
+                    teaching.setdefault(term, names)
+                for sec in c.iter("section"):
+                    tt = sec.findtext("term") or ""
+                    if " " in tt:
+                        status.setdefault(season(tt), []).append(CANCELLED in (sec.findtext("notes") or "").lower())
+                for tt in c.iter("term"):
+                    if tt.text and " " in tt.text:
+                        status.setdefault(season(tt.text), [])
+            cancelled = sorted(term for term, flags in status.items() if flags and all(flags))
+            terms = sorted(term for term in status if term not in cancelled)
             enrolled = enrolment(records)
-            for _, c in records:
-                extra = teaching_by_term(c)
-                for term in {season(t.text) for t in c.iter("term") if t.text}:
-                    if term in extra:
-                        teaching.setdefault(term, extra[term])
-                    if term not in terms and (term in extra or enrolled.get(term, {}).get("enrolled", 0) > 0):
-                        terms.add(term)
             per_year[ec.year_label(year)] = {
                 "code": (found.findtext("subject") or "") + (found.findtext("code") or ""),
                 "title": html.unescape(found.findtext("title") or ""),  # the name it had that year
-                "scheduled": sorted(terms),
+                "scheduled": terms,
+                "cancelled": cancelled,  # every section carried the cancellation note
                 "teaching": teaching,
                 "enrolment": enrolled,  # git-ignored output only
             }
