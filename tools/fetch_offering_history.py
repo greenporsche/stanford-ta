@@ -10,7 +10,8 @@ git-ignored), so a rerun only fetches what is missing. --workers lookups run at 
 to overlap the server's response time, but requests never start more often than one
 per --delay seconds in total (at most 2 a second by default). For each course and year it searches the course's own code first, then its
 other codes, and keeps the first record with scheduled terms (see match_in_year).
-Enrolment per term is the students in the term's primary sections, added up over the
+A year's scheduled terms and teachers are then taken over all of the course's codes whose
+record has the same title (see same_course). Enrolment per term is the students in the term's primary sections, added up over the
 course's cross-listed codes (see enrolment()).
 
 Being listed in a catalogue is not the same as being offered: "scheduled" holds
@@ -68,17 +69,28 @@ def primary_enrolment(course):
     return {t: max(c.values()) for t, c in by_term.items()}
 
 
-def enrolment(n, found, year, delay):
-    """Each scheduled term's enrolment for the course in one year, added up over its codes:
-    a cross-listed course keeps separate counts under each code (CS229 and STATS229).
-    Another code's record counts only if its title matches the matched record's, since a
-    code can belong to a different course in some years. Returns {term: {"enrolled": total,
-    "by_code": {code: count}}}."""
-    out = {}
+def same_course(n, found, year, delay):
+    """[(code, record)]: the course's record under each of its codes in one year, own code
+    first. Another code's record belongs to the same course only if its title matches the
+    matched record's, since a code can belong to a different course in some years."""
+    out = []
     for code in ec.lookup_order(n):
         c = ec.exact(ec.fetch(code, year, delay), {code}, prefer=code)
-        if c is None or not ec.same_title(c.findtext("title"), found.findtext("title")):
-            continue
+        if c is not None and ec.same_title(c.findtext("title"), found.findtext("title")):
+            out.append((code, c))
+    return out
+
+
+def season(term_text):
+    return term_text.split(" ", 1)[1]  # '2024-2025 Winter' -> 'Winter'
+
+
+def enrolment(records):
+    """Each term's enrolment for the course in one year, added up over its codes: a
+    cross-listed course keeps separate counts under each code (CS229 and STATS229).
+    Returns {term: {"enrolled": total, "by_code": {code: count}}}."""
+    out = {}
+    for code, c in records:
         for term, k in primary_enrolment(c).items():
             e = out.setdefault(term, {"enrolled": 0, "by_code": {}})
             e["enrolled"] += k
@@ -106,13 +118,28 @@ def main():
             found = ec.match_in_year(n, year, args.delay)
             if found is None:
                 continue  # not in that year's catalogue
-            terms = sorted({t.text for t in found.iter("term") if t.text})
+            records = same_course(n, found, year, args.delay)
+            # A cross-listed course is sometimes scheduled under only one of its codes in a
+            # term (MATH114 in Winter 2013-14), so a term found only under another code is
+            # added too, but only with evidence of a class: a named teacher or students
+            # enrolled (an empty section with neither is often a placeholder). The matched
+            # record's teachers come first.
+            terms = {season(t.text) for t in found.iter("term") if t.text}
+            teaching = teaching_by_term(found)
+            enrolled = enrolment(records)
+            for _, c in records:
+                extra = teaching_by_term(c)
+                for term in {season(t.text) for t in c.iter("term") if t.text}:
+                    if term in extra:
+                        teaching.setdefault(term, extra[term])
+                    if term not in terms and (term in extra or enrolled.get(term, {}).get("enrolled", 0) > 0):
+                        terms.add(term)
             per_year[ec.year_label(year)] = {
                 "code": (found.findtext("subject") or "") + (found.findtext("code") or ""),
                 "title": html.unescape(found.findtext("title") or ""),  # the name it had that year
-                "scheduled": [t.split(" ", 1)[1] for t in terms],  # '2024-2025 Winter' -> 'Winter'
-                "teaching": teaching_by_term(found),
-                "enrolment": enrolment(n, found, year, args.delay),  # git-ignored output only
+                "scheduled": sorted(terms),
+                "teaching": teaching,
+                "enrolment": enrolled,  # git-ignored output only
             }
         return n["id"], per_year
 
