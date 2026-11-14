@@ -187,10 +187,15 @@ function OfferingHistory({ id, history, currentTitle, codes }) {
   const range = `${checked[checked.length - 1]} to ${checked[0]}`
   const offered = checked.filter((y) => yrs[y]?.scheduled?.length)
   if (!offered.length) {
+    // Nothing held, but cancelled terms are still part of the record (PSYC248).
+    const cancelled = checked.flatMap((y) => SEASONS.filter((t) => yrs[y]?.cancelled?.includes(t)).map((t) => calendarTerm(y, t)))
     return (
       <section>
         <h3>Offering history</h3>
-        <p className="muted small">No scheduled class recorded in the Explore Courses catalogues for {range}.</p>
+        <p className="muted small">
+          No scheduled class recorded in the Explore Courses catalogues for {range}
+          {cancelled.length ? `; listed but cancelled: ${cancelled.join(', ')}.` : '.'}
+        </p>
       </section>
     )
   }
