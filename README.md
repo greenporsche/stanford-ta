@@ -15,4 +15,4 @@ npm run dev      # development server
 npm run build    # production build in dist/, followed by the public-data check
 ```
 
-Pushing to `main` publishes the site with GitHub Pages (`.github/workflows/pages.yml`).
+The site is hosted on Vercel, which rebuilds it on every push to `main` (build command `npm run build`, output `dist`).
