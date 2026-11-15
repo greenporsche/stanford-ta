@@ -44,6 +44,13 @@ def source(src, *keys):
     return {k: src[k] for k in ("name", "url", "fetched", "built", "years_checked", *keys) if k in src}
 
 
+CANCELLED = "this class section has been cancelled"
+
+
+def cancelled(s):
+    return CANCELLED in (s.get("notes") or "").lower()
+
+
 def section(s):
     people = []
     for sch in as_list((s.get("schedules") or {}).get("schedule")):
@@ -60,8 +67,16 @@ def record(r):
         "year": r.get("year", ""), "subject": r.get("subject", ""), "code": r.get("code", ""),
         "title": r.get("title", ""), "unitsMin": r.get("unitsMin", ""), "unitsMax": r.get("unitsMax", ""),
         "administrativeInformation": {"academicCareer": (r.get("administrativeInformation") or {}).get("academicCareer", "")},
-        "sections": {"section": [section(s) for s in as_list((r.get("sections") or {}).get("section"))]},
+        # Cancelled sections are left out, so their teachers are not shown as teaching that term.
+        "sections": {"section": [section(s) for s in as_list((r.get("sections") or {}).get("section")) if not cancelled(s)]},
     }
+
+
+def live_terms(c):
+    """The record's scheduled terms, without a term whose every section is cancelled (as in
+    the offering history)."""
+    secs = as_list((c["record"].get("sections") or {}).get("section"))
+    return [t for t in c["scheduled_terms"] if not all(cancelled(s) for s in secs if s.get("term") == t) or not any(s.get("term") == t for s in secs)]
 
 
 def reference_titles(node, history):
@@ -88,7 +103,7 @@ def main():
     kept, unconfirmed = {}, []
     for cid, c in cat["courses"].items():
         if same_course(graph[cid], c["matched_code"], c["record"].get("title"), refs[cid]):
-            kept[cid] = {k: c[k] for k in ("catalogue_year", "current", "scheduled_terms", "matched_code")} | {"record": record(c["record"])}
+            kept[cid] = {k: c[k] for k in ("catalogue_year", "current", "matched_code")} | {"scheduled_terms": live_terms(c), "record": record(c["record"])}
         else:
             unconfirmed.append(cid)
             withheld.append(f"{cid} {c['catalogue_year']} record: {c['matched_code']} {c['record'].get('title')!r}")

@@ -129,6 +129,17 @@ function linkContext(l, title) {
   return rest.replace(/^[\s·:,;-]+/, '').replace(/[\s·:,;-]+$/, '')
 }
 
+// A catalogue link's hand-written note from the atlas. When the panel has the catalogue's own
+// offering history, the note's offering remarks ("latest catalogue offering Winter 2022",
+// "last offered Autumn 2025", "2026-27 terms: ...") are left out: the history is the checked
+// source, and an older note can contradict it (CS229B). Other remarks are kept.
+const OFFERING_REMARK = /\b(Autumn|Winter|Spring|Summer) \d{4}\b|offer|scheduled|terms:/i
+function catalogueNote(context, haveHistory) {
+  const text = (context || '').replace(/^Explore Courses catalogue - /, '')
+  if (!haveHistory) return text
+  return text.split(';').map((s) => s.trim()).filter((s) => s && !OFFERING_REMARK.test(s)).join('; ')
+}
+
 // Offering history: the terms a course was scheduled in each academic year checked in
 // Explore Courses, with the lead instructors. Wording follows what the records show: a first
 // record in the years checked is not when the course began, and past terms are not a promise.
@@ -699,9 +710,10 @@ export function CoursePanel({ id, onSelect, onClose, onFocus, preview }) {
         <section>
           <h3>Other links</h3>
           <ul className="links">
-            {catalogue.map((l, i) => (
-              <li key={'c' + i}><a href={l.url} target="_blank" rel="noreferrer">{l.label}</a>{l.context && <span className="muted"> · {l.context.replace(/^Explore Courses catalogue - /, '')}</span>}</li>
-            ))}
+            {catalogue.map((l, i) => {
+              const note = catalogueNote(l.context, Boolean(history?.courses[id] && Object.keys(history.courses[id]).length))
+              return <li key={'c' + i}><a href={l.url} target="_blank" rel="noreferrer">{l.label}</a>{note && <span className="muted"> · {note}</span>}</li>
+            })}
             {paid.map((l, i) => (
               <li key={'p' + i}><a href={l.url} target="_blank" rel="noreferrer">{l.label}</a> <span className="muted">· paid professional version</span></li>
             ))}
