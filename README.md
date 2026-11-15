@@ -10,10 +10,10 @@ BeMyTA is being built to help you understand course content, work through miscon
 
 Pick a subject (mathematics, computer science or artificial intelligence) and see Stanford's courses laid out as learning routes, from first courses to advanced ones. Then:
 
-- **Find where to start.** Each course is placed after the courses it needs, so you can see what to take first.
+- **Find where to start.** Follow the learning routes, and check the preparation shown for a course before you take it.
 - **Check what a course needs.** Prerequisites are shown with where they come from.
 - **Learn for free.** 📺 marks courses with free recorded lectures, and 🌐 marks a public course site or materials.
-- **See when it runs and who teaches it.** Each course shows its terms and teachers this year and in past years.
+- **See when it runs and who teaches it.** Recorded terms and teachers are shown, this year and in past years, where available.
 - **Search** for a course by name or number, or by teacher.
 
 It's free, needs no account, and works on your phone.
