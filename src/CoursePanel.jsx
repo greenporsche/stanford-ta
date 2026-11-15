@@ -1,6 +1,6 @@
 import { STREAMS, STREAM_COLOR, nodeById, idByCode, dependentEdges, streamOf, label } from './data.js'
 import { Suspense, lazy, useEffect, useState } from 'react'
-import { useExploreCourses, useFamilies, useOfferingHistory, catalogueAvailable, termLabel, strings, teachingByTerm } from './details.js'
+import { useExploreCourses, useFamilies, useOfferingHistory, catalogueAvailable, catalogueIsLocal, termLabel, strings, teachingByTerm } from './details.js'
 
 // Local, git-ignored extras for the developer's own copy: src/local/LocalEvaluations.jsx
 // (student-evaluation summaries) loads only under `npm run dev` and only if the file
@@ -329,9 +329,10 @@ function OfferingHistory({ id, history, currentTitle, codes }) {
         <button className="more" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${listed.length} years`}</button>
       )}
       <p className="muted tiny">
-        Recorded scheduled terms in the Explore Courses catalogues for {range}, with the enrolment the catalogue
-        reports for each term's main sections (its course codes added together; a total of enrolments, not of
-        unique students). A term is marked cancelled when the catalogue lists every one of its sections as
+        Recorded scheduled terms in the Explore Courses catalogues for {range}
+        {Object.values(yrs).some((v) => v.enrolment)
+          ? ", with the enrolment the catalogue reports for each term's main sections (its course codes added together; a total of enrolments, not of unique students)"
+          : ''}. A term is marked cancelled when the catalogue lists every one of its sections as
         cancelled. A first record here is not
         necessarily when the course began, and past terms do not promise future ones.
       </p>
@@ -594,7 +595,7 @@ export function CoursePanel({ id, onSelect, onClose, onFocus, preview }) {
 
       {lookedUp && (
         <section className="covers">
-          <h3>What the course covers</h3>
+          <h3>{description || !ec ? 'What the course covers' : 'From the catalogue'}</h3>
           {description ? (
             <>
               <p className={`description${longText && !moreText ? ' clamped' : ''}`}>{description}</p>
@@ -602,6 +603,12 @@ export function CoursePanel({ id, onSelect, onClose, onFocus, preview }) {
                 <button className="more" onClick={() => setMoreText(!moreText)}>{moreText ? 'Show less' : 'Read more'}</button>
               )}
             </>
+          ) : ec ? (
+            <p className="small">
+              <a href={`https://explorecourses.stanford.edu/search?q=${encodeURIComponent(ec.matched_code)}`} target="_blank" rel="noreferrer">
+                Read the course description on Explore Courses
+              </a>
+            </p>
           ) : (
             <p className="muted small">Course information not available.</p>
           )}
@@ -619,11 +626,13 @@ export function CoursePanel({ id, onSelect, onClose, onFocus, preview }) {
             </div>
           )}
           <p className="muted tiny source-line">
-            {ec && <CopyRecord record={ecRec} label={`${ec.matched_code}, ${ec.catalogue_year}`} />}
+            {ec && catalogueIsLocal && <CopyRecord record={ecRec} label={`${ec.matched_code}, ${ec.catalogue_year}`} />}
             {ec
               ? ec.current
                 ? `From the ${ec.catalogue_year} Explore Courses catalogue${ec.scheduled_terms.length ? '' : ', where it is listed but not scheduled this year'}.`
-                : `Not in the current catalogue. Description from the ${ec.catalogue_year} Explore Courses catalogue, the latest year it appears.`
+                : `Not in the current catalogue. ${description ? 'Description' : 'Details'} from the ${ec.catalogue_year} Explore Courses catalogue, the latest year it appears.`
+              : explore.unconfirmed?.includes(n.id)
+                ? 'Its latest Explore Courses record is listed under another course code and title, so it is not shown here until confirmed as this course.'
               : explore.source.years_checked?.length
                 ? `Not found in the Explore Courses catalogues for ${explore.source.years_checked.at(-1)} through ${explore.source.years_checked[0]}.`
                 : null}

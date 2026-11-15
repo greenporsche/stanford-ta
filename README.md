@@ -6,6 +6,7 @@ A free, interactive map of Stanford's artificial intelligence, mathematics and c
 
 - The map is a static site built with Vite, React and React Flow.
 - The course data lives in [`atlas/`](atlas/): one Markdown note per subject and `course-graph.json`. See [`atlas/README.md`](atlas/README.md) for sources and method.
+- Terms, teachers and offering history come from Explore Courses, Stanford's catalogue, as trimmed facts in [`src/catalogue/`](src/catalogue/) (built by `tools/build_public_catalogue.py`; no course descriptions, staff IDs or enrolment figures).
 
 ## Run it locally
 

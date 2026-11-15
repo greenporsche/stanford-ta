@@ -1,21 +1,26 @@
-// Course details from local, git-ignored data files in src/local/.
-//   explore-courses.json  Explore Courses, Stanford's official catalogue (tools/fetch_explore_courses.py).
-//                         Public facts; shown whenever the file exists.
-// Each loads on first use as its own chunk; on a clean checkout they are absent and nothing shows.
+// Course details from Explore Courses, Stanford's official catalogue.
+//   src/catalogue/  committed public facts, built by tools/build_public_catalogue.py: titles,
+//                   units, level, scheduled and cancelled terms, lead teachers, related course
+//                   numbers. No written descriptions, staff IDs, enrolment or evaluations.
+//   src/local/      the full git-ignored records (fetch_explore_courses.py and friends), used
+//                   instead in the development server when present: they add descriptions,
+//                   learning objectives and enrolment for the developer's own copy.
+// Each loads on first use as its own chunk.
 import { useEffect, useState } from 'react'
 
-// Catalogue-derived data (Explore Courses records, related course numbers, offering history)
-// is DEVELOPMENT ONLY for now: Stanford's terms limit republishing downloaded catalogue
-// material, and the full records carry staff IDs and enrolment data the site does not need.
-// A deliberately trimmed public file can replace this once approved. (Student evaluations
-// are not handled here at all: they live entirely in the git-ignored src/local/.)
-let loadCatalogue = null
-let loadFamilies = null
-let loadHistory = null
+const PUBLIC = import.meta.glob('./catalogue/*.json', { import: 'default' })
+let loadCatalogue = PUBLIC['./catalogue/courses.json'] || null
+let loadFamilies = PUBLIC['./catalogue/related.json'] || null
+let loadHistory = PUBLIC['./catalogue/history.json'] || null
+let local = false
 if (import.meta.env.DEV) {
-  loadCatalogue = import.meta.glob('./local/explore-courses.json', { import: 'default' })['./local/explore-courses.json'] || null
-  loadFamilies = import.meta.glob('./local/families.json', { import: 'default' })['./local/families.json'] || null
-  loadHistory = import.meta.glob('./local/offering-history.json', { import: 'default' })['./local/offering-history.json'] || null
+  const full = import.meta.glob('./local/explore-courses.json', { import: 'default' })['./local/explore-courses.json']
+  if (full) {
+    local = true
+    loadCatalogue = full
+    loadFamilies = import.meta.glob('./local/families.json', { import: 'default' })['./local/families.json'] || loadFamilies
+    loadHistory = import.meta.glob('./local/offering-history.json', { import: 'default' })['./local/offering-history.json'] || loadHistory
+  }
 }
 
 const cache = new Map()
@@ -34,6 +39,8 @@ function useLoaded(key, load) {
 }
 
 export const catalogueAvailable = Boolean(loadCatalogue)
+// True when the full local records are in use (development only): descriptions, enrolment.
+export const catalogueIsLocal = local
 
 // null while loading or when not fetched; else { source, courses, not_found }.
 export const useExploreCourses = () => useLoaded('catalogue', loadCatalogue)

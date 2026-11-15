@@ -531,7 +531,7 @@ function SubjectChooser() {
 
       <footer className="chooser-foot muted small">
         Routes, steps and prerequisites are compiled by hand from Stanford's public course pages and catalogue.{' '}
-        {catalogueAvailable ? "Descriptions, terms and teachers come from Stanford's Explore Courses catalogue. " : 'Each course links to its official page in Explore Courses, Stanford\'s course catalogue. '}More subjects can be added later.
+        {catalogueAvailable ? "Terms, teachers and offering history come from Explore Courses, Stanford's course catalogue; each course links to its official page there. " : 'Each course links to its official page in Explore Courses, Stanford\'s course catalogue. '}More subjects can be added later.
       </footer>
     </main>
   )
