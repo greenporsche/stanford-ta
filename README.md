@@ -1,23 +1,29 @@
 # BeMyTA: your personal teaching assistant
 
-BeMyTA is being built to help learners understand course content, work through misconceptions and apply what they learn, in high school and higher education.
+BeMyTA is being built to help you understand course content, work through misconceptions and apply what you learn, in high school and higher education.
 
-**Today, BeMyTA offers a Stanford course map; the personal teaching experience is still being built.** The map covers Stanford's artificial intelligence, mathematics and computer science courses, free for anyone studying them on their own. It shows learning routes, prerequisites with their sources, when each course runs and who teaches it, and links to free lectures and materials.
+**Today, BeMyTA offers a Stanford course map; the personal teaching experience is still being built.**
 
-**An unofficial, independent student project. Not affiliated with or endorsed by Stanford University.** Course names and numbers belong to Stanford; this site links to Stanford's own public pages and uses facts from its catalogue.
+**[Open the Stanford course map → bemyta.com](https://bemyta.com/)**
 
-## How the Stanford map is built
+## What you can do with the map
 
-- The map is a static site built with Vite, React and React Flow.
-- The course data lives in [`atlas/`](atlas/): one Markdown note per subject and `course-graph.json`. See [`atlas/README.md`](atlas/README.md) for sources and method.
-- Terms, teachers and offering history come from Explore Courses, Stanford's catalogue, as trimmed facts in [`src/catalogue/`](src/catalogue/) (built by `tools/build_public_catalogue.py`; no course descriptions, staff IDs or enrolment figures).
+Pick a subject (mathematics, computer science or artificial intelligence) and see Stanford's courses laid out as learning routes, from first courses to advanced ones. Then:
 
-## Run it locally
+- **Find where to start.** Each course is placed after the courses it needs, so you can see what to take first.
+- **Check what a course needs.** Prerequisites are shown with where they come from.
+- **Learn for free.** 📺 marks courses with free recorded lectures, and 🌐 marks a public course site or materials.
+- **See when it runs and who teaches it.** Each course shows its terms and teachers this year and in past years.
+- **Search** for a course by name or number, or by teacher.
 
-```sh
-npm ci
-npm run dev      # development server
-npm run build    # production build in dist/stanford/, followed by the public-data check
-```
+It's free, needs no account, and works on your phone.
 
-The site is hosted on Vercel at bemyta.com/stanford/, rebuilt on every push to `main` (settings in `vercel.json`; the build writes to `dist/stanford/`).
+## Where the information comes from
+
+Routes and prerequisites are compiled by hand from Stanford's public course pages. Terms, teachers and offering history come from Explore Courses, Stanford's course catalogue. Each course links to its official page there, so you can check it.
+
+**An unofficial, independent student project. Not affiliated with or endorsed by Stanford University.** Course names and numbers belong to Stanford.
+
+---
+
+Working on the code? See [DEVELOPING.md](DEVELOPING.md).
