@@ -4,7 +4,7 @@ BeMyTA is being built to help you understand course content, work through miscon
 
 **Today, BeMyTA offers a Stanford course map; the personal teaching experience is still being built.**
 
-**[Open the Stanford course map → bemyta.com](https://bemyta.com/)**
+**[Open the Stanford course map → bemyta.com](https://bemyta.com/stanford/)**
 
 ## What you can do with the map
 
@@ -22,7 +22,7 @@ It's free, needs no account, and works on your phone.
 
 Routes and prerequisites are compiled by hand from Stanford's public course pages. Terms, teachers and offering history come from Explore Courses, Stanford's course catalogue. Each course links to its official page there, so you can check it.
 
-**An unofficial, independent student project. Not affiliated with or endorsed by Stanford University.** Course names and numbers belong to Stanford.
+**BeMyTA is an independent project, not affiliated with or endorsed by the schools whose courses it covers.** Course names and numbers belong to those schools.
 
 ---
 
