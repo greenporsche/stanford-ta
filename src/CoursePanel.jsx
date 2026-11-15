@@ -184,7 +184,7 @@ export function lastTaught(id, history) {
     const v = yrs[y]
     if (!v?.scheduled?.length) continue
     const season = [...v.scheduled].sort((a, b) => SEASONS.indexOf(b) - SEASONS.indexOf(a))[0]
-    return { term: calendarTerm(y, season), names: v.teaching?.[season] || [] }
+    return { term: calendarTerm(y, season), names: v.teaching?.[season] || [], current: y === history.source.years_checked[0] }
   }
   return null
 }
@@ -548,9 +548,11 @@ export function CoursePanel({ id, onSelect, onClose, onFocus, preview }) {
             // Same term | teacher columns as the current terms, under a small caption.
             return last && (
               <>
-                <p className="teaching-caption">Last taught</p>
+                {/* "Last taught" only for a past term with a named teacher: this year's term may be
+                    still to come, and a past record without a teacher only shows it was scheduled. */}
+                <p className="teaching-caption">{last.current ? 'Scheduled' : last.names.length ? 'Last taught' : 'Latest recorded'}</p>
                 <dl className="teaching">
-                  <div><dt>{last.term}</dt><dd>{last.names.join(', ') || '—'}</dd></div>
+                  <div><dt>{last.term}</dt><dd>{last.names.join(', ') || <span className="muted">teacher not listed</span>}</dd></div>
                 </dl>
               </>
             )
