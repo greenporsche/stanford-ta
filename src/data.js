@@ -152,10 +152,11 @@ function computeLayout(filter) {
       }
     }
   }
-  extra.sort((a, b) => {
-    const sa = streamOf(a), sb = streamOf(b)
-    return STREAM_ORDER.indexOf(sa) - STREAM_ORDER.indexOf(sb) || a.localeCompare(b, 'en', { numeric: true })
-  })
+  // One list in the order of the code shown on each card (department, then number), so a
+  // learner can find a course by reading along. Colour and the "outside" tag show where
+  // each course comes from; grouping by subject list split departments invisibly.
+  const cardCode = (id) => (nodeById.has(id) ? label(nodeById.get(id)) : id)
+  extra.sort((a, b) => cardCode(a).localeCompare(cardCode(b), 'en', { numeric: true }))
 
   let y = 0
   const placeExtra = () => {
