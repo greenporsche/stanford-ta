@@ -487,6 +487,10 @@ blockquote { margin: 6px 0; padding: 6px 10px; border-left: 3px solid var(--line
   border-color: var(--stream); background: color-mix(in srgb, var(--stream) 12%, var(--surface));
 }
 .panel .material-list a.material:focus-visible { outline: 2px solid var(--stream); outline-offset: 2px; }
+.panel .material-group + .material-group { margin-top: 12px; }
+.panel h4.m-group {
+  margin: 0 0 6px; font-size: var(--panel-small); font-weight: 600; color: var(--text); opacity: .8;
+}
 .panel .m-icon { flex: none; font-size: 15px; }
 .panel .m-body { flex: 1; min-width: 0; }
 .panel .m-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }

@@ -139,6 +139,37 @@ function materialParts(l) {
   const title = rest || (video ? 'Lecture videos' : 'Course site')
   return { year, title, video }
 }
+// Materials in three labelled groups: full lecture playlists (newest first, each playlist once),
+// the course site and materials (dated ones newest first, then the rest in note order), and
+// single lectures (newest first). Stanford Online program pages are paid, so they go to Other
+// links. Collapsed, the panel shows the newest playlist and the course site and materials.
+const PAID_PROGRAM_RE = /online\.stanford\.edu\/programs\//
+const yearOf = (y) => (y ? Number(y.match(/\d{4}/)[0]) : 0)
+function groupMaterials(links) {
+  const rows = links.map((l, i) => ({ l, i, ...materialParts(l) }))
+  const byYear = (a, b) => yearOf(b.year) - yearOf(a.year) || a.i - b.i
+  const playlistId = (u) => (u.match(/[?&]list=([\w-]+)/) || [])[1]
+  const seen = new Set()
+  const videos = rows.filter((r) => r.video && (playlistId(r.l.url) || !/watch\?v=/.test(r.l.url))).sort(byYear)
+    .filter((r) => { const k = playlistId(r.l.url) || r.l.url; return seen.has(k) ? false : seen.add(k) })
+  const singles = rows.filter((r) => r.video && /watch\?v=/.test(r.l.url) && !playlistId(r.l.url)).sort(byYear)
+  // Course sites first (in note order, which puts the current site first), then dated
+  // materials newest first, then the rest in note order.
+  const siteRank = (r) => (/^course site/i.test(r.title) || /^https?:\/\//.test(r.l.label || '') ? 0 : r.year ? 1 : 2)
+  const site = rows.filter((r) => !r.video)
+    .sort((a, b) => siteRank(a) - siteRank(b) || (siteRank(a) === 1 ? byYear(a, b) : a.i - b.i))
+  const groups = [
+    { key: 'videos', label: 'Lecture videos', rows: videos },
+    { key: 'site', label: 'Course site and materials', rows: site },
+    { key: 'singles', label: 'Single lectures', rows: singles },
+  ].filter((g) => g.rows.length)
+  const firstFew = [...videos.slice(0, 1), ...site, ...videos.slice(1), ...singles].slice(0, MATERIALS_SHOWN)
+  return { groups, firstFew: new Set(firstFew), total: videos.length + site.length + singles.length }
+}
+const programLabel = (l) => {
+  const t = linkTitle(l.label)
+  return /^[a-z0-9-]+$/.test(t) ? t.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase()) : t
+}
 function linkContext(l, title) {
   const c = (l.context || '').trim()
   if (!c || c === l.label || c === l.url || c === title) return ''
@@ -528,7 +559,9 @@ export function CoursePanel({ id, onSelect, onClose, onFocus, preview }) {
     .map((t) => nodeById.get(t))
     .filter(Boolean)
     .sort((a, b) => (a.step || 99) - (b.step || 99) || a.id.localeCompare(b.id, 'en', { numeric: true }))
-  const materials = n.links.filter((l) => l.kind === 'material' && l.usable)
+  const materialLinks = n.links.filter((l) => l.kind === 'material' && l.usable)
+  const materials = groupMaterials(materialLinks.filter((l) => !PAID_PROGRAM_RE.test(l.url)))
+  const programs = materialLinks.filter((l) => PAID_PROGRAM_RE.test(l.url))
   let catalogue = n.links.filter((l) => l.kind === 'catalogue')
   // Every coded course gets a way to check the catalogue, even without a stored link.
   if (!catalogue.length && n.codes.length && !n.historical) {
@@ -600,40 +633,54 @@ export function CoursePanel({ id, onSelect, onClose, onFocus, preview }) {
       </header>
 
       {/* Lectures and the official course site first, so they are one click away. */}
-      {materials.length > 0 && (
-        <section>
-          <h3>Lectures and materials</h3>
-          <ul className="links material-list">
-            {(allMaterials ? materials : materials.slice(0, MATERIALS_SHOWN)).map((l, i) => {
-              const { year, title, video } = materialParts(l)
-              // A context that only lists other terms ("Summer'19, Autumn 2018,") would read as
-              // this link's description, so it is dropped; each of those terms has its own row.
-              let ctx = linkContext(l, linkTitle(l.label))
-              if (!ctx.replace(new RegExp(TERM_RE.source, 'g'), '').replace(/[\s,;·-]/g, '')) ctx = ''
+      {materials.total > 0 && (() => {
+        // A description shared by several rows is shown once, on the first of them.
+        const shownCtx = new Set()
+        return (
+          <section>
+            <h3>Lectures and materials</h3>
+            {materials.groups.map((g) => {
+              const rows = allMaterials ? g.rows : g.rows.filter((r) => materials.firstFew.has(r))
+              if (!rows.length) return null
               return (
-                <li key={i}>
-                  <a className="material" href={l.url} target="_blank" rel="noreferrer">
-                    <span className="m-icon" aria-hidden="true">{video ? '📺' : '🌐'}</span>
-                    <span className="m-body">
-                      <span className="m-top">
-                        {year && <span className="year-chip">{year}</span>}
-                        <span className="m-title">{title}</span>
-                      </span>
-                      {ctx && <span className="link-ctx">{ctx}</span>}
-                    </span>
-                    <span className="m-go" aria-hidden="true">↗</span>
-                  </a>
-                </li>
+                <div key={g.key} className="material-group">
+                  <h4 className="m-group">{g.label}</h4>
+                  <ul className="links material-list">
+                    {rows.map(({ l, i, year, title, video }) => {
+                      // A context that only lists other terms ("Summer'19, Autumn 2018,") would
+                      // read as this link's description, so it is dropped.
+                      let ctx = linkContext(l, linkTitle(l.label))
+                      if (!ctx.replace(new RegExp(TERM_RE.source, 'g'), '').replace(/[\s,;·-]/g, '')) ctx = ''
+                      if (shownCtx.has(ctx)) ctx = ''
+                      else if (ctx) shownCtx.add(ctx)
+                      return (
+                        <li key={i}>
+                          <a className="material" href={l.url} target="_blank" rel="noreferrer">
+                            <span className="m-icon" aria-hidden="true">{video ? '📺' : '🌐'}</span>
+                            <span className="m-body">
+                              <span className="m-top">
+                                {year && <span className="year-chip">{year}</span>}
+                                <span className="m-title">{title}</span>
+                              </span>
+                              {ctx && <span className="link-ctx">{ctx}</span>}
+                            </span>
+                            <span className="m-go" aria-hidden="true">↗</span>
+                          </a>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </div>
               )
             })}
-          </ul>
-          {materials.length > MATERIALS_SHOWN && (
-            <button className="more" onClick={() => setAllMaterials(!allMaterials)}>
-              {allMaterials ? 'Show fewer' : `Show all ${materials.length}`}
-            </button>
-          )}
-        </section>
-      )}
+            {materials.total > MATERIALS_SHOWN && (
+              <button className="more" onClick={() => setAllMaterials(!allMaterials)}>
+                {allMaterials ? 'Show fewer' : `Show all ${materials.total}`}
+              </button>
+            )}
+          </section>
+        )
+      })()}
 
       {lookedUp && (
         <section className="covers">
@@ -737,7 +784,7 @@ export function CoursePanel({ id, onSelect, onClose, onFocus, preview }) {
       <RelatedNumbers n={n} families={families} onSelect={onSelect} />
 
 
-      {(catalogue.length > 0 || paid.length > 0) && (
+      {(catalogue.length > 0 || paid.length > 0 || programs.length > 0) && (
         <section>
           <h3>Other links</h3>
           <ul className="links">
@@ -747,6 +794,9 @@ export function CoursePanel({ id, onSelect, onClose, onFocus, preview }) {
             })}
             {paid.map((l, i) => (
               <li key={'p' + i}><a href={l.url} target="_blank" rel="noreferrer">{l.label}</a> <span className="muted">· paid professional version</span></li>
+            ))}
+            {programs.map((l, i) => (
+              <li key={'g' + i}><a href={l.url} target="_blank" rel="noreferrer">{programLabel(l)}</a> <span className="muted">· paid professional program that includes this course</span></li>
             ))}
           </ul>
         </section>
