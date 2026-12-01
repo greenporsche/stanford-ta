@@ -122,6 +122,20 @@ function linkTitle(label) {
     return label
   }
 }
+// The term or year a material belongs to, read from its label only ("Autumn 2018",
+// "Winter21" -> "Winter 2021", "Summer'19", "(2023)"), shown as a chip. A label that is
+// nothing but the term gets a plain title from where it points (videos or a course site).
+const TERM_RE = /\b(Autumn|Fall|Winter|Spring|Summer)\s*[’']?\s*((?:19|20)\d{2}|\d{2})\b|\b((?:19|20)\d{2})\b/
+function materialParts(l) {
+  const raw = linkTitle(l.label).replace(/^\[+|\]+$/g, '').trim()
+  const video = /youtube\.com|youtu\.be|bilibili\.com/.test(l.url)
+  const m = /^https?:\/\//.test(l.label || '') ? null : raw.match(TERM_RE)
+  let year = null
+  if (m) year = m[1] ? `${m[1]} ${m[2].length === 2 ? `20${m[2]}` : m[2]}` : m[3]
+  const rest = m ? raw.replace(m[0], '').replace(/^[\s(),·:-]+|[\s(),·:-]+$/g, '') : raw
+  const title = rest || (video ? 'Lecture videos' : 'Course site')
+  return { year, title, video }
+}
 function linkContext(l, title) {
   const c = (l.context || '').trim()
   if (!c || c === l.label || c === l.url || c === title) return ''
@@ -588,12 +602,24 @@ export function CoursePanel({ id, onSelect, onClose, onFocus, preview }) {
           <h3>Lectures and materials</h3>
           <ul className="links material-list">
             {(allMaterials ? materials : materials.slice(0, MATERIALS_SHOWN)).map((l, i) => {
-              const title = linkTitle(l.label)
-              const ctx = linkContext(l, title)
+              const { year, title, video } = materialParts(l)
+              // A context that only lists other terms ("Summer'19, Autumn 2018,") would read as
+              // this link's description, so it is dropped; each of those terms has its own row.
+              let ctx = linkContext(l, linkTitle(l.label))
+              if (!ctx.replace(new RegExp(TERM_RE.source, 'g'), '').replace(/[\s,;·-]/g, '')) ctx = ''
               return (
                 <li key={i}>
-                  <a href={l.url} target="_blank" rel="noreferrer">{title}</a>
-                  {ctx && <span className="link-ctx">{ctx}</span>}
+                  <a className="material" href={l.url} target="_blank" rel="noreferrer">
+                    <span className="m-icon" aria-hidden="true">{video ? '📺' : '🌐'}</span>
+                    <span className="m-body">
+                      <span className="m-top">
+                        {year && <span className="year-chip">{year}</span>}
+                        <span className="m-title">{title}</span>
+                      </span>
+                      {ctx && <span className="link-ctx">{ctx}</span>}
+                    </span>
+                    <span className="m-go" aria-hidden="true">↗</span>
+                  </a>
                 </li>
               )
             })}
