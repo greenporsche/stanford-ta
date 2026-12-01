@@ -132,7 +132,10 @@ function materialParts(l) {
   const m = /^https?:\/\//.test(l.label || '') ? null : raw.match(TERM_RE)
   let year = null
   if (m) year = m[1] ? `${m[1]} ${m[2].length === 2 ? `20${m[2]}` : m[2]}` : m[3]
-  const rest = m ? raw.replace(m[0], '').replace(/^[\s(),·:-]+|[\s(),·:-]+$/g, '') : raw
+  // Take the term out with any brackets it leaves empty ("Recordings of CS221 () on YouTube").
+  const rest = m
+    ? raw.replace(m[0], '').replace(/\(\s*\)|\[\s*\]/g, '').replace(/\s{2,}/g, ' ').replace(/^[\s(),·:-]+|[\s(),·:-]+$/g, '')
+    : raw
   const title = rest || (video ? 'Lecture videos' : 'Course site')
   return { year, title, video }
 }
