@@ -253,7 +253,10 @@ const isVideo = (u) => /youtube\.com|youtu\.be|bilibili\.com/.test(u)
 const isPlaylist = (u) => isVideo(u) && (/[?&]list=|youtube\.com\/playlist/.test(u) || !/youtube\.com|youtu\.be/.test(u))
 const usableMaterials = (n) => (n?.links || []).filter((l) => l.kind === 'material' && l.usable)
 export const hasPlaylist = (n) => usableMaterials(n).some((l) => isPlaylist(l.url))
-const isDocument = (u) => /\.(pdf|pptx?|docx?|zip|ipynb)([?#].*)?$/i.test(u)
+// A single file, or a single Google document, slide deck or Drive file (a Google sheet often
+// indexes a course's materials, so it still counts).
+const isDocument = (u) =>
+  /\.(pdf|pptx?|docx?|zip|ipynb)([?#].*)?$/i.test(u) || /docs\.google\.com\/(document|presentation)\/|drive\.google\.com\/file\//.test(u)
 export const hasSite = (n) =>
   usableMaterials(n).some((l) => !isVideo(l.url) && !isDocument(l.url) && !/online\.stanford\.edu\/programs\//.test(l.url))
 
