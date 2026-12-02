@@ -407,7 +407,8 @@ export default function App() {
             An unofficial, independent student project. Not affiliated with or endorsed by Stanford University.
           </p>
         </div>
-        <Search onPick={onSelect} />
+        {/* The home page has its own large search; maps keep this one. */}
+        {subject && <Search onPick={onSelect} />}
         <nav className="filters segmented" aria-label="Subject">
           {STREAM_ORDER.map((s) => (
             <button
@@ -486,33 +487,88 @@ export default function App() {
           </div>
         </main>
       ) : (
-        <SubjectChooser />
+        <SubjectChooser onPick={onSelect} />
       )}
     </div>
   )
 }
 
-function SubjectChooser() {
+// Starter goals for the home page, chosen by hand. Each stage's courses are prerequisites
+// (directly or through other courses) of every course in the next stage; checked against the
+// map's prerequisite links on 2026-12-01. A card opens the last course's preparation view.
+const GOALS = [
+  { title: 'Machine learning', blurb: 'The core ML course and the maths it needs.', stages: [['MATH51', 'CS109'], ['CS229']] },
+  { title: 'Deep learning', blurb: 'Neural networks, from the ground up.', stages: [['MATH51', 'CS109'], ['CS230']] },
+  { title: 'Large language models', blurb: 'From ML to NLP to building a language model.', stages: [['CS229'], ['CS224N'], ['CS336']] },
+  { title: 'Computer vision', blurb: 'Deep learning for images.', stages: [['MATH51', 'CS109'], ['CS231N']] },
+  { title: 'Reinforcement learning', blurb: 'Agents that learn by acting.', stages: [['CS229'], ['CS234']] },
+  { title: 'Programming foundations', blurb: "Stanford's intro programming sequence.", stages: [['CS106A'], ['CS106B'], ['CS107']] },
+]
+
+function GoalCard({ goal }) {
+  const last = goal.stages[goal.stages.length - 1].at(-1)
+  const href = `#/${homeSubject(last, null)}/focus/${last}`
+  return (
+    <a href={href} className="goal-card">
+      <span className="goal-title">{goal.title}</span>
+      <span className="goal-blurb">{goal.blurb}</span>
+      <span className="goal-route">
+        {goal.stages.map((stage, i) => (
+          <span key={i} className="goal-stage">
+            {i > 0 && <span className="goal-arrow" aria-label="then">→</span>}
+            {stage.map((code, j) => {
+              const n = nodeById.get(code)
+              return (
+                <span key={code} className="goal-stage-item">
+                  {j > 0 && <span className="goal-plus" aria-label="and">+</span>}
+                  <span className="goal-chip" style={{ '--stream': STREAM_COLOR[streamOf(code)] }} title={n?.title}>
+                    {code}{n?.markers.video && <span className="tv" title="Free lecture videos">📺</span>}
+                  </span>
+                </span>
+              )
+            })}
+          </span>
+        ))}
+      </span>
+      <span className="goal-cta">See the route →</span>
+    </a>
+  )
+}
+
+function SubjectChooser({ onPick }) {
+  // Figures for the proof line, counted from the map's data.
+  const stats = useMemo(() => {
+    const coded = [...nodeById.values()].filter((n) => n.codes.length && !n.external)
+    let links = 0
+    for (const es of prereqEdges.values()) links += es.length
+    return { courses: coded.length, video: coded.filter((n) => n.markers.video).length, links }
+  }, [])
   return (
     <main className="chooser">
       <section className="hero">
-        <h2>Find your way through Stanford's math, CS and AI courses</h2>
+        <h2>What do you want to learn?</h2>
         <p>
-          Each subject is a map of learning routes, read left to right from first courses to advanced ones. See what
-          every course needs, what it leads to, and where to find its free lectures.
+          Find where to start, what each Stanford course needs, and where to watch its lectures for free.
+        </p>
+        <div className="hero-search"><Search onPick={onPick} /></div>
+        <p className="proof">
+          {stats.courses} courses mapped · {stats.links} prerequisite links · free lecture videos for {stats.video} courses
         </p>
       </section>
 
-      <div className="cards">
+      <h3 className="home-label">Start with a goal</h3>
+      <div className="goals">
+        {GOALS.map((g) => <GoalCard key={g.title} goal={g} />)}
+      </div>
+
+      <h3 className="home-label">Or browse a whole subject</h3>
+      <div className="subjects">
         {STREAM_ORDER.map((s) => {
           const st = subjectStats(s)
           return (
-            <a key={s} href={`#/${s}`} className="card" style={{ '--stream': STREAM_COLOR[s] }}>
+            <a key={s} href={`#/${s}`} className="subject-row" style={{ '--stream': STREAM_COLOR[s] }}>
               <span className="card-title">{STREAMS[s]}</span>
-              <span className="card-stats">{st.courses} courses · {st.routes} routes · {st.sections} sections</span>
-              <span className="card-sections">
-                {st.sectionNames.map((name) => <span key={name} className="card-tag">{name}</span>)}
-              </span>
+              <span className="muted small">{st.courses} courses · {st.routes} routes</span>
               <span className="card-cta">Open map →</span>
             </a>
           )
@@ -520,13 +576,12 @@ function SubjectChooser() {
       </div>
 
       <section className="how">
-        <h3>How it works</h3>
+        <h3>How the maps work</h3>
         <ol>
-          <li><b>Pick a subject</b> above. Its routes run from first courses on the left to advanced ones on the right.</li>
+          <li><b>Routes run left to right</b>, from first courses to advanced ones.</li>
           <li><b>Point at a course</b> to light up what it needs and what it leads to, with its details on the right.</li>
           <li><b>Press the → arrow</b> next to a course to focus on it: its preparation, with links to follow it back.</li>
         </ol>
-        <p className="muted small">Know what you're after? The search bar at the top finds any course by code or name{catalogueAvailable ? ', or by teacher' : ''}.</p>
       </section>
 
       <footer className="chooser-foot muted small">
