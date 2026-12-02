@@ -153,11 +153,17 @@ function groupMaterials(links) {
   const videos = rows.filter((r) => r.video && (playlistId(r.l.url) || !/watch\?v=/.test(r.l.url))).sort(byYear)
     .filter((r) => { const k = playlistId(r.l.url) || r.l.url; return seen.has(k) ? false : seen.add(k) })
   const singles = rows.filter((r) => r.video && /watch\?v=/.test(r.l.url) && !playlistId(r.l.url)).sort(byYear)
-  // Course sites first (in note order, which puts the current site first), then dated
-  // materials newest first, then the rest in note order.
-  const siteRank = (r) => (/^course site/i.test(r.title) || /^https?:\/\//.test(r.l.label || '') ? 0 : r.year ? 1 : 2)
-  const site = rows.filter((r) => !r.video)
-    .sort((a, b) => siteRank(a) - siteRank(b) || (siteRank(a) === 1 ? byYear(a, b) : a.i - b.i))
+  // The current course site first: a dated course site from this year or last, else the first
+  // site in note order (an old archive such as CS109's Winter 2021 does not qualify). Then
+  // named materials (slides, assignments, notes; dated ones newest first), then other sites.
+  const nonVideo = rows.filter((r) => !r.video)
+  // A site is labelled "Course site…" or only by its address ("https://…", "github.com/…").
+  const isSite = (r) => /^course site/i.test(r.title) || /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(r.l.label || '')
+  const sites = nonVideo.filter(isSite)
+  const thisYear = new Date().getFullYear()
+  const current = [...sites].sort(byYear).find((r) => yearOf(r.year) >= thisYear - 1) || sites.find((r) => !r.year) || sites[0]
+  const siteRank = (r) => (r === current ? 0 : isSite(r) ? 2 : 1)
+  const site = nonVideo.sort((a, b) => siteRank(a) - siteRank(b) || (siteRank(a) === 1 ? byYear(a, b) : a.i - b.i))
   const groups = [
     { key: 'videos', label: 'Lecture videos', rows: videos },
     { key: 'site', label: 'Course site and materials', rows: site },
