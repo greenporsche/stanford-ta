@@ -60,18 +60,29 @@ const TERM_START = { Autumn: [8, 20], Winter: [0, 5], Spring: [2, 30], Summer: [
 // term that has started by `now` (Autumn of 2025–26 is 2025; its Winter, Spring and Summer
 // are 2026). `years` is one course's offering history; null when no such term exists.
 export function lastOfferedYear(years, now = new Date()) {
-  let best = null
+  const ys = offeredYears(years, now)
+  return ys.length ? Math.max(...ys) : null
+}
+
+// The earliest such year: when the course was first taught, as far as the records go
+// (they start in 2005–06, and a reused or renamed number can mislead).
+export function firstOfferedYear(years, now = new Date()) {
+  const ys = offeredYears(years, now)
+  return ys.length ? Math.min(...ys) : null
+}
+
+function offeredYears(years, now) {
+  const out = []
   for (const [ay, rec] of Object.entries(years || {})) {
     const m = /^(\d{4})/.exec(ay)
     if (!m) continue
     for (const t of rec.scheduled || []) {
       if ((rec.cancelled || []).includes(t) || !TERM_START[t]) continue
       const y = t === 'Autumn' ? Number(m[1]) : Number(m[1]) + 1
-      if (new Date(y, ...TERM_START[t]) > now) continue
-      if (best === null || y > best) best = y
+      if (new Date(y, ...TERM_START[t]) <= now) out.push(y)
     }
   }
-  return best
+  return out
 }
 
 // '2026-2027 Spring' -> 'Spring 2027'; autumn belongs to the first calendar year.

@@ -10,7 +10,7 @@ import { go } from './nav.js'
 import { nodeTypes, OfferedFilter } from './nodes.jsx'
 import { FocusView } from './FocusView.jsx'
 import { useLook } from './theme.js'
-import { useExploreCourses, useOfferingHistory, teachersOf, catalogueAvailable, lastOfferedYear } from './details.js'
+import { useExploreCourses, useOfferingHistory, teachersOf, catalogueAvailable, lastOfferedYear, firstOfferedYear } from './details.js'
 import { LookMenu } from './LookMenu.jsx'
 import { useGentleCtrlZoom, clampViewport, usePaneSize, useAfterRotation } from './gentleZoom.js'
 import { useScrollMode, scrollProps, useTouchOnly } from './scrollMode.js'
@@ -349,44 +349,51 @@ function Search({ onPick }) {
   )
 }
 
-// "Offered since" choices: this calendar year and a few before it. The choice is remembered.
-const SINCE_KEY = 'bemyta-offered-since'
+// Year filters on the maps: "Offered since" (latest real offering) and "New since" (first
+// real offering). Choices are this calendar year and a few before it. Each is remembered and
+// carried in the link (bemyta.com/stanford/?since=2025&new=2024#/ai).
 const THIS_YEAR = new Date().getFullYear()
 const SINCE_YEARS = [0, 1, 2, 3, 5].map((k) => THIS_YEAR - k)
-// A link may carry the choice (bemyta.com/stanford/?since=2025#/ai); else the remembered one.
-function savedSince() {
-  const fromLink = Number(new URLSearchParams(window.location.search).get('since'))
-  if (fromLink) return fromLink
-  try { return Number(localStorage.getItem(SINCE_KEY)) || 0 } catch { return 0 }
+function useYearSetting(param, key) {
+  const [value, setValue] = useState(() => {
+    const fromLink = Number(new URLSearchParams(window.location.search).get(param))
+    if (fromLink) return fromLink
+    try { return Number(localStorage.getItem(key)) || 0 } catch { return 0 }
+  })
+  const set = (y) => {
+    setValue(y)
+    try { localStorage.setItem(key, String(y || '')) } catch { /* not remembered */ }
+    // Keep the address in step, so a copied link carries the choice and a reload keeps it.
+    const url = new URL(window.location.href)
+    if (y) url.searchParams.set(param, String(y))
+    else url.searchParams.delete(param)
+    window.history.replaceState(null, '', url)
+  }
+  return [value, set]
 }
 
 export default function App() {
   const { look, choose, colorMode } = useLook()
-  const [since, setSinceState] = useState(savedSince)
-  const setSince = (y) => {
-    setSinceState(y)
-    try { localStorage.setItem(SINCE_KEY, String(y || '')) } catch { /* not remembered */ }
-    // Keep the address in step, so a copied link carries the choice and a reload keeps it.
-    const url = new URL(window.location.href)
-    if (y) url.searchParams.set('since', String(y))
-    else url.searchParams.delete('since')
-    window.history.replaceState(null, '', url)
-  }
+  const [since, setSince] = useYearSetting('since', 'bemyta-offered-since')
+  const [newSince, setNewSince] = useYearSetting('new', 'bemyta-new-since')
   const offeringHistory = useOfferingHistory()
-  // A course fades when its history has no started, uncancelled term in `since` or later.
-  // Courses without a history record (talk series, held-back records) never fade.
+  // A course fades when its history has no started, uncancelled term in `since` or later, or
+  // when its first such term is before `newSince`. Courses without a history record (talk
+  // series, held-back records) never fade.
   const notOffered = useMemo(() => {
-    if (!since || !offeringHistory) return null
+    if ((!since && !newSince) || !offeringHistory) return null
     const cache = new Map()
     return (id) => {
       if (!cache.has(id)) {
         const years = offeringHistory.courses[id]
         const known = years && Object.keys(years).length > 0
-        cache.set(id, known ? (lastOfferedYear(years) ?? 0) < since : false)
+        const old = since && (lastOfferedYear(years) ?? 0) < since
+        const notNew = newSince && (firstOfferedYear(years) ?? 0) < newSince
+        cache.set(id, known ? Boolean(old || notNew) : false)
       }
       return cache.get(id)
     }
-  }, [since, offeringHistory])
+  }, [since, newSince, offeringHistory])
   const [route, setRoute] = useState(readHash)
   useEffect(() => {
     const on = () => setRoute(readHash())
@@ -461,15 +468,6 @@ export default function App() {
             </button>
           ))}
         </nav>
-        {subject && (
-          <label className="offered-since" title="Fade courses not taught since this year (terms that have started; cancellations skipped)">
-            <span>Offered since</span>
-            <select value={since || ''} onChange={(e) => setSince(Number(e.target.value) || 0)}>
-              <option value="">Any time</option>
-              {SINCE_YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
-            </select>
-          </label>
-        )}
         <div className="top-right">
           <LookMenu look={look} onChoose={choose} />
         </div>
@@ -478,6 +476,23 @@ export default function App() {
         <OfferedFilter.Provider value={notOffered}>
         <main ref={mainRef}>
           <div className="map">
+            {/* Year filters sit on the map, top right, so the top bar stays one line. */}
+            <div className="year-filters on-map">
+              <label className="offered-since" title="Fade courses not taught since this year (terms that have started; cancellations skipped)">
+                <span>Offered since</span>
+                <select value={since || ''} onChange={(e) => setSince(Number(e.target.value) || 0)}>
+                  <option value="">Any time</option>
+                  {SINCE_YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
+                </select>
+              </label>
+              <label className="offered-since" title="Fade courses first taught before this year (records start in 2005–06; a reused or renamed course number can mislead)">
+                <span>New since</span>
+                <select value={newSince || ''} onChange={(e) => setNewSince(Number(e.target.value) || 0)}>
+                  <option value="">Any time</option>
+                  {SINCE_YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
+                </select>
+              </label>
+            </div>
             {route.focus ? (
               <FocusView
                 id={selected}
