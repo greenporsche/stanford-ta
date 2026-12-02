@@ -52,9 +52,10 @@ export const useFamilies = () => useLoaded('families', loadFamilies)
 export const useOfferingHistory = () => useLoaded('history', loadHistory)
 
 
-// Roughly when each Stanford term starts (month index, day): enough to tell whether a
-// scheduled term has started yet, so future terms are not counted as offerings.
-const TERM_START = { Autumn: [8, 20], Winter: [0, 5], Spring: [2, 30], Summer: [5, 22] }
+// A date by which each Stanford term has started in any recent year (month index, day): a few
+// days after the usual first day of instruction, so a term is never counted before it begins
+// (Autumn 2026 began September 22). Future terms are not counted as offerings.
+const TERM_START = { Autumn: [8, 28], Winter: [0, 12], Spring: [3, 5], Summer: [5, 28] }
 
 // The latest calendar year in which a course was actually offered: a scheduled, not cancelled
 // term that has started by `now` (Autumn of 2025–26 is 2025; its Winter, Spring and Summer

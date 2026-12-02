@@ -378,8 +378,8 @@ export default function App() {
   const [newSince, setNewSince] = useYearSetting('new', 'bemyta-new-since')
   const offeringHistory = useOfferingHistory()
   // A course fades when its history has no started, uncancelled term in `since` or later, or
-  // when its first such term is before `newSince`. Courses without a history record (talk
-  // series, held-back records) never fade.
+  // when its first such term is before `newSince`. With a filter on, courses without a
+  // history record (talk series, held-back records) fade too: only confirmed matches stay bright.
   const notOffered = useMemo(() => {
     if ((!since && !newSince) || !offeringHistory) return null
     const cache = new Map()
@@ -389,7 +389,7 @@ export default function App() {
         const known = years && Object.keys(years).length > 0
         const old = since && (lastOfferedYear(years) ?? 0) < since
         const notNew = newSince && (firstOfferedYear(years) ?? 0) < newSince
-        cache.set(id, known ? Boolean(old || notNew) : false)
+        cache.set(id, known ? Boolean(old || notNew) : true)
       }
       return cache.get(id)
     }
