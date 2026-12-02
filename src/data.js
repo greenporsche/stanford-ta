@@ -246,13 +246,16 @@ export function search(q) {
 // Counts for the subject chooser.
 // What a learner can actually open from a course's panel, for the map's resource filters:
 // a lecture playlist (a YouTube playlist or a non-YouTube video series; a single recording
-// does not count), and a course site or materials (any other usable link, except a paid
-// Stanford Online program page).
+// does not count), and a course site or materials page (any other usable link, except a paid
+// Stanford Online program page or a standalone document such as one PDF; those stay in the
+// panel but do not make a course site).
 const isVideo = (u) => /youtube\.com|youtu\.be|bilibili\.com/.test(u)
 const isPlaylist = (u) => isVideo(u) && (/[?&]list=|youtube\.com\/playlist/.test(u) || !/youtube\.com|youtu\.be/.test(u))
 const usableMaterials = (n) => (n?.links || []).filter((l) => l.kind === 'material' && l.usable)
 export const hasPlaylist = (n) => usableMaterials(n).some((l) => isPlaylist(l.url))
-export const hasSite = (n) => usableMaterials(n).some((l) => !isVideo(l.url) && !/online\.stanford\.edu\/programs\//.test(l.url))
+const isDocument = (u) => /\.(pdf|pptx?|docx?|zip|ipynb)([?#].*)?$/i.test(u)
+export const hasSite = (n) =>
+  usableMaterials(n).some((l) => !isVideo(l.url) && !isDocument(l.url) && !/online\.stanford\.edu\/programs\//.test(l.url))
 
 // The distinct courses on one subject's routes (not its faded preparation band).
 export function subjectCourseIds(stream) {
