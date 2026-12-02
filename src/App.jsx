@@ -3,7 +3,7 @@ import { ReactFlow, ReactFlowProvider, Background, Controls, useReactFlow } from
 import '@xyflow/react/dist/style.css'
 import {
   STREAMS, STREAM_ORDER, STREAM_COLOR, nodeById, prereqEdges, dependentEdges,
-  buildLayout, visibleIn, streamOf, search, subjectStats, subjectCourseIds, NODE_W, NODE_H, STREAM_SHORT,
+  buildLayout, visibleIn, streamOf, search, subjectStats, subjectCourseIds, hasPlaylist, hasSite, NODE_W, NODE_H, STREAM_SHORT,
 } from './data.js'
 import { CoursePanel, alternativeCodes } from './CoursePanel.jsx'
 import { go } from './nav.js'
@@ -382,7 +382,7 @@ export default function App() {
   // While any filter is on, a course dims unless it matches every one of them:
   // - Last taught: its history has a started, uncancelled term in `since` or later;
   // - First taught: its first such term is in `newSince` or later;
-  // - lectures / course site: it has free recorded lectures 📺 / a public course site 🌐.
+  // - lecture playlist / course site: a link the course panel offers (see hasPlaylist, hasSite).
   // Courses without a history record (talk series, held-back records) dim under a year filter:
   // only confirmed matches stay bright.
   const notOffered = useMemo(() => {
@@ -392,7 +392,7 @@ export default function App() {
     return (id) => {
       if (!cache.has(id)) {
         const n = nodeById.get(id)
-        let dim = Boolean((needVideo && !n?.markers.video) || (needSite && !n?.markers.web))
+        let dim = Boolean((needVideo && !hasPlaylist(n)) || (needSite && !hasSite(n)))
         if (!dim && years) {
           const h = offeringHistory.courses[id]
           const known = h && Object.keys(h).length > 0
@@ -503,15 +503,15 @@ export default function App() {
                   {SINCE_YEARS.map((y) => <option key={y} value={y}>{y} or later</option>)}
                 </select>
               </label>
-              <label className="offered-since check" title="Dim courses without free recorded lectures">
+              <label className="offered-since check" title="Dim courses without a free lecture playlist (a single recorded talk does not count)">
                 <input type="checkbox" checked={Boolean(needVideo)} onChange={(e) => setNeedVideo(e.target.checked ? 1 : 0)} />
-                <span>📺 Has lectures</span>
+                <span>📺 Has lecture playlist</span>
               </label>
               <label className="offered-since check" title="Dim courses without a public course site or materials">
                 <input type="checkbox" checked={Boolean(needSite)} onChange={(e) => setNeedSite(e.target.checked ? 1 : 0)} />
                 <span>🌐 Has course site</span>
               </label>
-              {notOffered && (() => {
+              {notOffered && !route.focus && (() => {
                 const ids = subjectCourseIds(subject)
                 const bright = ids.filter((id) => !notOffered(id)).length
                 return <span className="filter-count" aria-live="polite"><b>{bright}</b> of {ids.length} {STREAM_SHORT[subject] || STREAMS[subject]} courses match</span>
