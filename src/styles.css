@@ -539,6 +539,7 @@ html.no-swipe-nav, html.no-swipe-nav body, html.no-swipe-nav .map, html.no-swipe
 .hero-search { margin: 18px 0 10px; max-width: 560px; }
 .hero-search .search { max-width: none; }
 .hero-search .search input { font-size: 16px; padding: 13px 18px 13px 42px; background-position: 15px center; background-size: 17px; box-shadow: var(--shadow-card); }
+.hero-search input::placeholder { color: var(--muted); opacity: 1; }
 .chooser .proof { font-size: 13px; color: var(--muted); }
 .home-label { margin: 34px 0 12px; font-size: 13px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
 .goals { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
