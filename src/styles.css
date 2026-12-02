@@ -724,3 +724,5 @@ html.no-swipe-nav, html.no-swipe-nav body, html.no-swipe-nav .map, html.no-swipe
 .offered-since.check { gap: 4px; cursor: pointer; color: var(--text); }
 .offered-since.check input { accent-color: var(--accent); margin: 0; }
 .year-filters.on-map { max-width: calc(100% - 28px); }
+.filter-count { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.filter-count b { color: var(--text); }

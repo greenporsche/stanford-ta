@@ -244,6 +244,11 @@ export function search(q) {
 }
 
 // Counts for the subject chooser.
+// The distinct courses on one subject's routes (not its faded preparation band).
+export function subjectCourseIds(stream) {
+  return [...new Set(routes.filter((r) => r.stream === stream).flatMap((r) => r.members.map((m) => m.id)))]
+}
+
 export function subjectStats(stream) {
   const rs = routes.filter((r) => r.stream === stream)
   const ids = new Set(rs.flatMap((r) => r.members.map((m) => m.id)))

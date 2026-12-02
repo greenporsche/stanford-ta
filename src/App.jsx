@@ -3,7 +3,7 @@ import { ReactFlow, ReactFlowProvider, Background, Controls, useReactFlow } from
 import '@xyflow/react/dist/style.css'
 import {
   STREAMS, STREAM_ORDER, STREAM_COLOR, nodeById, prereqEdges, dependentEdges,
-  buildLayout, visibleIn, streamOf, search, subjectStats, NODE_W, NODE_H, STREAM_SHORT,
+  buildLayout, visibleIn, streamOf, search, subjectStats, subjectCourseIds, NODE_W, NODE_H, STREAM_SHORT,
 } from './data.js'
 import { CoursePanel, alternativeCodes } from './CoursePanel.jsx'
 import { go } from './nav.js'
@@ -511,6 +511,11 @@ export default function App() {
                 <input type="checkbox" checked={Boolean(needSite)} onChange={(e) => setNeedSite(e.target.checked ? 1 : 0)} />
                 <span>🌐 Has course site</span>
               </label>
+              {notOffered && (() => {
+                const ids = subjectCourseIds(subject)
+                const bright = ids.filter((id) => !notOffered(id)).length
+                return <span className="filter-count" aria-live="polite"><b>{bright}</b> of {ids.length} {STREAM_SHORT[subject] || STREAMS[subject]} courses match</span>
+              })()}
             </div>
             {route.focus ? (
               <FocusView
