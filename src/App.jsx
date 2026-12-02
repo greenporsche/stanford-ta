@@ -7,10 +7,10 @@ import {
 } from './data.js'
 import { CoursePanel, alternativeCodes } from './CoursePanel.jsx'
 import { go } from './nav.js'
-import { nodeTypes } from './nodes.jsx'
+import { nodeTypes, OfferedFilter } from './nodes.jsx'
 import { FocusView } from './FocusView.jsx'
 import { useLook } from './theme.js'
-import { useExploreCourses, useOfferingHistory, teachersOf, catalogueAvailable } from './details.js'
+import { useExploreCourses, useOfferingHistory, teachersOf, catalogueAvailable, lastOfferedYear } from './details.js'
 import { LookMenu } from './LookMenu.jsx'
 import { useGentleCtrlZoom, clampViewport, usePaneSize, useAfterRotation } from './gentleZoom.js'
 import { useScrollMode, scrollProps, useTouchOnly } from './scrollMode.js'
@@ -349,8 +349,44 @@ function Search({ onPick }) {
   )
 }
 
+// "Offered since" choices: this calendar year and a few before it. The choice is remembered.
+const SINCE_KEY = 'bemyta-offered-since'
+const THIS_YEAR = new Date().getFullYear()
+const SINCE_YEARS = [0, 1, 2, 3, 5].map((k) => THIS_YEAR - k)
+// A link may carry the choice (bemyta.com/stanford/?since=2025#/ai); else the remembered one.
+function savedSince() {
+  const fromLink = Number(new URLSearchParams(window.location.search).get('since'))
+  if (fromLink) return fromLink
+  try { return Number(localStorage.getItem(SINCE_KEY)) || 0 } catch { return 0 }
+}
+
 export default function App() {
   const { look, choose, colorMode } = useLook()
+  const [since, setSinceState] = useState(savedSince)
+  const setSince = (y) => {
+    setSinceState(y)
+    try { localStorage.setItem(SINCE_KEY, String(y || '')) } catch { /* not remembered */ }
+    // Keep the address in step, so a copied link carries the choice and a reload keeps it.
+    const url = new URL(window.location.href)
+    if (y) url.searchParams.set('since', String(y))
+    else url.searchParams.delete('since')
+    window.history.replaceState(null, '', url)
+  }
+  const offeringHistory = useOfferingHistory()
+  // A course fades when its history has no started, uncancelled term in `since` or later.
+  // Courses without a history record (talk series, held-back records) never fade.
+  const notOffered = useMemo(() => {
+    if (!since || !offeringHistory) return null
+    const cache = new Map()
+    return (id) => {
+      if (!cache.has(id)) {
+        const years = offeringHistory.courses[id]
+        const known = years && Object.keys(years).length > 0
+        cache.set(id, known ? (lastOfferedYear(years) ?? 0) < since : false)
+      }
+      return cache.get(id)
+    }
+  }, [since, offeringHistory])
   const [route, setRoute] = useState(readHash)
   useEffect(() => {
     const on = () => setRoute(readHash())
@@ -425,11 +461,21 @@ export default function App() {
             </button>
           ))}
         </nav>
+        {subject && (
+          <label className="offered-since" title="Fade courses not taught since this year (terms that have started; cancellations skipped)">
+            <span>Offered since</span>
+            <select value={since || ''} onChange={(e) => setSince(Number(e.target.value) || 0)}>
+              <option value="">Any time</option>
+              {SINCE_YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
+            </select>
+          </label>
+        )}
         <div className="top-right">
           <LookMenu look={look} onChoose={choose} />
         </div>
       </header>
       {subject ? (
+        <OfferedFilter.Provider value={notOffered}>
         <main ref={mainRef}>
           <div className="map">
             {route.focus ? (
@@ -486,6 +532,7 @@ export default function App() {
             )}
           </div>
         </main>
+        </OfferedFilter.Provider>
       ) : (
         <SubjectChooser onPick={onSelect} />
       )}

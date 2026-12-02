@@ -52,6 +52,28 @@ export const useFamilies = () => useLoaded('families', loadFamilies)
 export const useOfferingHistory = () => useLoaded('history', loadHistory)
 
 
+// Roughly when each Stanford term starts (month index, day): enough to tell whether a
+// scheduled term has started yet, so future terms are not counted as offerings.
+const TERM_START = { Autumn: [8, 20], Winter: [0, 5], Spring: [2, 30], Summer: [5, 22] }
+
+// The latest calendar year in which a course was actually offered: a scheduled, not cancelled
+// term that has started by `now` (Autumn of 2025–26 is 2025; its Winter, Spring and Summer
+// are 2026). `years` is one course's offering history; null when no such term exists.
+export function lastOfferedYear(years, now = new Date()) {
+  let best = null
+  for (const [ay, rec] of Object.entries(years || {})) {
+    const m = /^(\d{4})/.exec(ay)
+    if (!m) continue
+    for (const t of rec.scheduled || []) {
+      if ((rec.cancelled || []).includes(t) || !TERM_START[t]) continue
+      const y = t === 'Autumn' ? Number(m[1]) : Number(m[1]) + 1
+      if (new Date(y, ...TERM_START[t]) > now) continue
+      if (best === null || y > best) best = y
+    }
+  }
+  return best
+}
+
 // '2026-2027 Spring' -> 'Spring 2027'; autumn belongs to the first calendar year.
 export function termLabel(t) {
   const m = /^(\d{4})-(\d{4}) (\w+)$/.exec(t || '')
