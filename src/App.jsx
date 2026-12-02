@@ -377,23 +377,34 @@ export default function App() {
   const [since, setSince] = useYearSetting('since', 'bemyta-offered-since')
   const [newSince, setNewSince] = useYearSetting('new', 'bemyta-new-since')
   const offeringHistory = useOfferingHistory()
-  // A course fades when its history has no started, uncancelled term in `since` or later, or
-  // when its first such term is before `newSince`. With a filter on, courses without a
-  // history record (talk series, held-back records) fade too: only confirmed matches stay bright.
+  const [needVideo, setNeedVideo] = useYearSetting('video', 'bemyta-need-video')
+  const [needSite, setNeedSite] = useYearSetting('site', 'bemyta-need-site')
+  // While any filter is on, a course dims unless it matches every one of them:
+  // - Last taught: its history has a started, uncancelled term in `since` or later;
+  // - First taught: its first such term is in `newSince` or later;
+  // - lectures / course site: it has free recorded lectures 📺 / a public course site 🌐.
+  // Courses without a history record (talk series, held-back records) dim under a year filter:
+  // only confirmed matches stay bright.
   const notOffered = useMemo(() => {
-    if ((!since && !newSince) || !offeringHistory) return null
+    const years = (since || newSince) && offeringHistory
+    if (!years && !needVideo && !needSite) return null
     const cache = new Map()
     return (id) => {
       if (!cache.has(id)) {
-        const years = offeringHistory.courses[id]
-        const known = years && Object.keys(years).length > 0
-        const old = since && (lastOfferedYear(years) ?? 0) < since
-        const notNew = newSince && (firstOfferedYear(years) ?? 0) < newSince
-        cache.set(id, known ? Boolean(old || notNew) : true)
+        const n = nodeById.get(id)
+        let dim = Boolean((needVideo && !n?.markers.video) || (needSite && !n?.markers.web))
+        if (!dim && years) {
+          const h = offeringHistory.courses[id]
+          const known = h && Object.keys(h).length > 0
+          const old = since && (lastOfferedYear(h) ?? 0) < since
+          const notNew = newSince && (firstOfferedYear(h) ?? 0) < newSince
+          dim = known ? Boolean(old || notNew) : true
+        }
+        cache.set(id, dim)
       }
       return cache.get(id)
     }
-  }, [since, newSince, offeringHistory])
+  }, [since, newSince, needVideo, needSite, offeringHistory])
   const [route, setRoute] = useState(readHash)
   useEffect(() => {
     const on = () => setRoute(readHash())
@@ -476,7 +487,7 @@ export default function App() {
         <OfferedFilter.Provider value={notOffered}>
         <main ref={mainRef}>
           <div className="map">
-            {/* Year filters sit on the map, top right, so the top bar stays one line. */}
+            {/* Filters sit on the map, top right, so the top bar stays one line. */}
             <div className="year-filters on-map">
               <label className="offered-since" title="Dim courses whose most recent class was before this year (terms that have started; cancelled terms don't count)">
                 <span>Last taught</span>
@@ -491,6 +502,14 @@ export default function App() {
                   <option value="">any year</option>
                   {SINCE_YEARS.map((y) => <option key={y} value={y}>{y} or later</option>)}
                 </select>
+              </label>
+              <label className="offered-since check" title="Dim courses without free recorded lectures">
+                <input type="checkbox" checked={Boolean(needVideo)} onChange={(e) => setNeedVideo(e.target.checked ? 1 : 0)} />
+                <span>📺 Has lectures</span>
+              </label>
+              <label className="offered-since check" title="Dim courses without a public course site or materials">
+                <input type="checkbox" checked={Boolean(needSite)} onChange={(e) => setNeedSite(e.target.checked ? 1 : 0)} />
+                <span>🌐 Has course site</span>
               </label>
             </div>
             {route.focus ? (

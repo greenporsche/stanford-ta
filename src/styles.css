@@ -721,3 +721,6 @@ html.no-swipe-nav, html.no-swipe-nav body, html.no-swipe-nav .map, html.no-swipe
 }
 .year-filters.on-map select { padding: 2px 8px; }
 @media (max-width: 760px) { .year-filters.on-map { top: auto; bottom: 12px; right: 10px; border-radius: 12px; } }
+.offered-since.check { gap: 4px; cursor: pointer; color: var(--text); }
+.offered-since.check input { accent-color: var(--accent); margin: 0; }
+.year-filters.on-map { max-width: calc(100% - 28px); }
