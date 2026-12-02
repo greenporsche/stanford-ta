@@ -478,18 +478,18 @@ export default function App() {
           <div className="map">
             {/* Year filters sit on the map, top right, so the top bar stays one line. */}
             <div className="year-filters on-map">
-              <label className="offered-since" title="Fade courses not taught since this year (terms that have started; cancellations skipped)">
-                <span>Offered since</span>
+              <label className="offered-since" title="Dim courses whose most recent class was before this year (terms that have started; cancelled terms don't count)">
+                <span>Last taught</span>
                 <select value={since || ''} onChange={(e) => setSince(Number(e.target.value) || 0)}>
-                  <option value="">Any time</option>
-                  {SINCE_YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
+                  <option value="">any year</option>
+                  {SINCE_YEARS.map((y) => <option key={y} value={y}>{y} or later</option>)}
                 </select>
               </label>
-              <label className="offered-since" title="Fade courses first taught before this year (records start in 2005–06; a reused or renamed course number can mislead)">
-                <span>New since</span>
+              <label className="offered-since" title="Dim courses first taught before this year, to find new ones (records start in 2005–06)">
+                <span>First taught</span>
                 <select value={newSince || ''} onChange={(e) => setNewSince(Number(e.target.value) || 0)}>
-                  <option value="">Any time</option>
-                  {SINCE_YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
+                  <option value="">any year</option>
+                  {SINCE_YEARS.map((y) => <option key={y} value={y}>{y} or later</option>)}
                 </select>
               </label>
             </div>
