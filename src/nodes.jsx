@@ -11,6 +11,9 @@ export const OfferedFilter = createContext(null)
 export function CourseNode({ data }) {
   const explore = useExploreCourses()
   const notOffered = useContext(OfferedFilter)
+  // While a year filter is on, it alone sets brightness: selecting a course keeps its outline
+  // and links but does not dim the other matches.
+  const role = notOffered && data.role === 'dim' ? 'none' : data.role || 'none'
   if (data.missingCode) return <MissingNode code={data.missingCode} />
   const n = nodeById.get(data.nodeId)
   // A course outside the atlas may still have a catalogue title in the local data.
@@ -19,7 +22,7 @@ export function CourseNode({ data }) {
   const color = STREAM_COLOR[stream] || '#777'
   return (
     <div
-      className={`course role-${data.role || 'none'}${data.faded ? ' faded' : ''}${n.external ? ' external' : ''}${data.big ? ' big' : ''}${data.kind === 'recommended' ? ' rec' : ''}${data.pinned ? ' pinned' : ''}${notOffered?.(n.id) ? ' not-offered' : ''}`}
+      className={`course role-${role}${data.faded ? ' faded' : ''}${n.external ? ' external' : ''}${data.big ? ' big' : ''}${data.kind === 'recommended' ? ' rec' : ''}${data.pinned ? ' pinned' : ''}${notOffered?.(n.id) ? ' not-offered' : ''}`}
       style={{ '--stream': color, width: NODE_W, height: NODE_H }}
       title={`${n.codes.join(' / ') || n.title}: ${n.codes.length ? title || 'outside the map\'s routes' : 'not a catalogue course'}`}
     >

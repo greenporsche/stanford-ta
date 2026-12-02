@@ -52,10 +52,16 @@ export const useFamilies = () => useLoaded('families', loadFamilies)
 export const useOfferingHistory = () => useLoaded('history', loadHistory)
 
 
-// A date by which each Stanford term has started in any recent year (month index, day): a few
-// days after the usual first day of instruction, so a term is never counted before it begins
-// (Autumn 2026 began September 22). Future terms are not counted as offerings.
-const TERM_START = { Autumn: [8, 28], Winter: [0, 12], Spring: [3, 5], Summer: [5, 28] }
+// First day of instruction for each term (month index, day), from Stanford's published
+// academic calendar for 2026–27: Autumn Sep 22, Winter Jan 4, Spring Mar 29, Summer Jun 21.
+// Other years use the same days; they fall within a few days of these, and only the current
+// year's terms are close enough to today for the difference to matter. Add a year's published
+// dates here when its catalogue becomes current. Future terms are not counted as offerings.
+const TERM_START_BY_YEAR = {
+  2026: { Autumn: [8, 22], Winter: [0, 4], Spring: [2, 29], Summer: [5, 21] },
+}
+const TERM_START = TERM_START_BY_YEAR[2026]
+const termStart = (academicYear, term) => (TERM_START_BY_YEAR[academicYear] || TERM_START)[term]
 
 // The latest calendar year in which a course was actually offered: a scheduled, not cancelled
 // term that has started by `now` (Autumn of 2025–26 is 2025; its Winter, Spring and Summer
@@ -96,7 +102,7 @@ function offeredYears(years, now, keep = () => true) {
     for (const t of rec.scheduled || []) {
       if ((rec.cancelled || []).includes(t) || !TERM_START[t]) continue
       const y = t === 'Autumn' ? Number(m[1]) : Number(m[1]) + 1
-      if (new Date(y, ...TERM_START[t]) <= now) out.push(y)
+      if (new Date(y, ...termStart(Number(m[1]), t)) <= now) out.push(y)
     }
   }
   return out
