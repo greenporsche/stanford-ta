@@ -421,11 +421,12 @@ logic, statistics, linear algebra, algorithms
 #### Route: deep learning practice
 *Comes after (example prerequisite chain): [MATH19](math-courses.md#math19) → [MATH20](math-courses.md#math20) → [MATH21](math-courses.md#math21) → [CS109](#cs109) (route "probability"). Its first courses are step 5.*
 
-46. <a id="cs312"></a>**CS312**: Deep Learning Alchemy 🌐
+46. <a id="cs312"></a>**CS312**: Deep Learning Alchemy 📺🌐
      - **Step 5** - *requires ([MATH51](#math51) or [CME100](math-courses.md#cme100) (math note)) and [CS109](#cs109) (course site: "Math: Students should be familiar with college calculus and linear algebra (e.g. MATH 51, CME 100) and basic probability/statistics (e.g. CS 109 or equivalent). ... it will be helpful to have familiarity with deep learning prior to enrolling (via courses such as CS 221, CS 229, CS 230, CS 124, CS 224N).")*
      - Outside preparation: Python
      - Recommended first: [CS221](#cs221) or [CS229](#cs229) or [CS230](#cs230) or [CS124](#cs124) or [CS224N](#cs224n) (course site)
      - [https://cs312.stanford.edu/](https://cs312.stanford.edu/) - redirects to deep-learning-alchemy.github.io
+     - Lecture playlist: [Autumn 2026](https://www.youtube.com/playlist?list=PLXRTcAYPI4AU) (8 videos so far)
      - Stanford Online - [Deep Learning Alchemy](https://online.stanford.edu/courses/cs312-deep-learning-alchemy)
 
 #### Route: advanced topics
@@ -527,7 +528,7 @@ logic, statistics, linear algebra, algorithms
      - **Unplaced** - *no required prerequisite stated (catalogue: "Ideal for those with a background in calculus, linear algebra, and basic machine learning concepts.")*
      - Outside preparation: calculus, linear algebra, basic machine learning
      - [https://cme295.stanford.edu/](https://cme295.stanford.edu/)
-     - Lecture playlist: [Autumn 2025](https://www.youtube.com/playlist?list=PLoROMvodv4rOCXd21gf0CF4xr35yINeOy) (9 videos), [Autumn 2026](https://www.youtube.com/playlist?list=PLakGfbKCei80) (5 videos so far)
+     - Lecture playlist: [Autumn 2025](https://www.youtube.com/playlist?list=PLoROMvodv4rOCXd21gf0CF4xr35yINeOy) (9 videos), [Autumn 2026](https://www.youtube.com/playlist?list=PLakGfbKCei80) (8 videos so far)
 
 #### Route: language and speech foundations
 *Order set by hand (2026-11-12 conceptual review): the topic's foundation first, then follow-ons and branches. Step numbers still show each course's own prerequisites.*
@@ -834,7 +835,7 @@ logic, statistics, linear algebra, algorithms
 95. <a id="cs329z"></a>**CS329Z**: Engineering AI Agents 📺🌐
      - **Step 7** - *requires [CS224N](#cs224n) or [CS224U](#cs224u) or [CS224V](#cs224v) or [CS336](#cs336) - step set by [CS224N](#cs224n) or [CS224V](#cs224v) or [CS336](#cs336) (course site: "Prerequisites Any of CS224N , CS224U , CS224V , CS336 , or equivalent background in natural language processing.")*
      - [https://cs329z.stanford.edu/](https://cs329z.stanford.edu/)
-     - Individual lectures on the Stanford Online channel, not in any playlist: [Lecture 1: What Are AI Agents? Agentic Systems Explained (Diyi Yang)](https://www.youtube.com/watch?v=DGI4vucR71w)
+     - Lecture playlist: [Autumn 2026](https://www.youtube.com/playlist?list=PLPRcF5HR02_U) (16 videos so far)
      - Stanford Online - [Engineering AI Agents](https://online.stanford.edu/courses/cs329z-engineering-ai-agents)
 
 96. <a id="cs329a"></a>**CS329A**: Self-Improving AI Agents 📺🌐
@@ -1006,7 +1007,7 @@ logic, statistics, linear algebra, algorithms
       - **Unplaced** - *no required prerequisite stated (catalogue: "Ideal for students with a background in linear algebra, probability, calculus, and machine learning.")*
       - Outside preparation: linear algebra, probability, calculus, machine learning
       - [https://cme296.stanford.edu/](https://cme296.stanford.edu/)
-      - Lecture playlist: [playlist](https://www.youtube.com/playlist?list=PLoROMvodv4rNdy8rt2rZ4T2xM0OjADnfu) (8 videos)
+      - Lecture playlist: [Spring 2026](https://www.youtube.com/playlist?list=PLoROMvodv4rNdy8rt2rZ4T2xM0OjADnfu) (8 videos)
 
 ### Graphs, data mining and knowledge
 
@@ -1062,7 +1063,7 @@ logic, statistics, linear algebra, algorithms
       - **Step 5** - *requires [CS110](cs-courses.md#cs110) (CS note) or [CS111](cs-courses.md#cs111) (CS note) (course site: "Prereqs CS110/111 (req) · CS155 (rec)")*
       - Recommended first: [CS155](cs-courses.md#cs155) (CS note) (course site)
       - [https://cs153.stanford.edu/](https://cs153.stanford.edu/)
-      - Lecture playlist: [playlist](https://www.youtube.com/playlist?list=PLoROMvodv4rN447WKQ5oz_YdYbS74M5IA) (14 videos)
+      - Lecture playlist: [Spring 2026](https://www.youtube.com/playlist?list=PLoROMvodv4rN447WKQ5oz_YdYbS74M5IA) (14 videos)
       - Also in [CS note](cs-courses.md#cs153) (entry 48, under Systems)
 
 124. <a id="cs229s"></a>**CS229S**: Systems for Machine Learning 🌐
@@ -1196,10 +1197,11 @@ logic, statistics, linear algebra, algorithms
       - Recommended first: [CS154](cs-courses.md#cs154) (CS note) (catalogue)
       - Stanford Online - [Algorithmic Fairness](https://online.stanford.edu/courses/cs256-algorithmic-fairness)
 
-140. <a id="cs321m"></a>**CS321M**: AI Measurement Science 🌐
+140. <a id="cs321m"></a>**CS321M**: AI Measurement Science 📺🌐
       - **Step 6** - *requires ([CS221](#cs221) or [CS229](#cs229) or [CS230](#cs230) or [CS224N](#cs224n)) and [CS109](#cs109) and ([MATH51](#math51) or [CME100](math-courses.md#cme100) (math note)) - step set by [CS229](#cs229) or [CS230](#cs230) (course site: "Prerequisites : Machine Learning (e.g., CS 221, CS 229, CS 230, CS 224N) Probability & Statistics (e.g., CS 109 or equivalent) Linear Algebra & Calculus (e.g., MATH 51, CME 100) Proficiency in Python")*
       - Outside preparation: Python
       - [https://web.stanford.edu/class/cs321m/](https://web.stanford.edu/class/cs321m/)
+      - Lecture playlist: [Spring 2026](https://www.youtube.com/playlist?list=PLoROMvodv4rPqbrESBdRYcC5BmGAEi4pg)
       - Stanford Online - [AI Measurement Science](https://online.stanford.edu/courses/cs321m-ai-measurement-science)
 
 141. <a id="cs329t"></a>**CS329T**: Trustworthy Machine Learning 🌐
@@ -1301,7 +1303,7 @@ logic, statistics, linear algebra, algorithms
 156. <a id="cs193t"></a>**CS193T**: Thinking with AI: Strategies for Effective and Ethical Human-AI Collaboration 📺🌐
       - **Step 1, starting point** *(catalogue: "No prior experience or technical knowledge is required.")*
       - [https://web.stanford.edu/class/cs193t/](https://web.stanford.edu/class/cs193t/)
-      - Individual lectures on the Stanford Online channel, not in any playlist: [Introduction to AI (Autumn 2026)](https://www.youtube.com/watch?v=I7zvCSGMkoc)
+      - Lecture playlist: [Autumn 2026](https://www.youtube.com/playlist?list=PLDrJO3v_iAZY) (7 videos so far)
       - Stanford Online - [Thinking with AI: Strategies for Effective and Ethical Human-AI Collaboration](https://online.stanford.edu/courses/cs193t-thinking-ai-strategies-effective-and-ethical-human-ai-collaboration)
       - Courses numbered CS193 (every CS193 course in Explore Courses, 2021-22 to 2026-27):
           - **[CS193A](cs-courses.md#cs193a)**: Android Programming - in the [CS note](cs-courses.md#cs193a) - catalogue entry found; offering not established
@@ -1377,7 +1379,7 @@ logic, statistics, linear algebra, algorithms
 167. <a id="ee292r"></a>**EE292R**: AI and Data for Science 📺🌐
       - **Unplaced** - *no prerequisite found in the catalogue or on a course site*
       - [https://marlowe-research.stanford.edu/events/ai4science/](https://marlowe-research.stanford.edu/events/ai4science/) - weekly seminar page with the speaker list
-      - Lecture playlist: [playlist](https://www.youtube.com/playlist?list=PLYiycvG2rxJ0) (4 videos)
+      - Lecture playlist: [Autumn 2026](https://www.youtube.com/playlist?list=PLYiycvG2rxJ0) (4 videos so far)
 
 168. <a id="cs524"></a>**CS524**: AI for Science 🌐
       - **Unplaced** - *no prerequisite found in the catalogue or on a course site*

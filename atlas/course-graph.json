@@ -13433,7 +13433,7 @@
    "historical": false,
    "external": false,
    "markers": {
-    "video": false,
+    "video": true,
     "web": true
    },
    "memberships": [
@@ -13453,6 +13453,14 @@
      "label": "https://cs312.stanford.edu/",
      "url": "https://cs312.stanford.edu/",
      "context": "https://cs312.stanford.edu/ - redirects to deep-learning-alchemy.github.io",
+     "kind": "material",
+     "status": "ok",
+     "usable": true
+    },
+    {
+     "label": "Autumn 2026",
+     "url": "https://www.youtube.com/playlist?list=PLXRTcAYPI4AU",
+     "context": "Lecture playlist: Autumn 2026 (8 videos so far)",
      "kind": "material",
      "status": "ok",
      "usable": true
@@ -14213,7 +14221,7 @@
     {
      "label": "Autumn 2025",
      "url": "https://www.youtube.com/playlist?list=PLoROMvodv4rOCXd21gf0CF4xr35yINeOy",
-     "context": "Lecture playlist: Autumn 2025 (9 videos), Autumn 2026 (5 videos so far)",
+     "context": "Lecture playlist: Autumn 2025 (9 videos), Autumn 2026 (8 videos so far)",
      "kind": "material",
      "status": "ok",
      "usable": true
@@ -14221,7 +14229,7 @@
     {
      "label": "Autumn 2026",
      "url": "https://www.youtube.com/playlist?list=PLakGfbKCei80",
-     "context": "Lecture playlist: Autumn 2025 (9 videos), Autumn 2026 (5 videos so far)",
+     "context": "Lecture playlist: Autumn 2025 (9 videos), Autumn 2026 (8 videos so far)",
      "kind": "material",
      "status": "ok",
      "usable": true
@@ -16475,9 +16483,9 @@
      "usable": true
     },
     {
-     "label": "Lecture 1: What Are AI Agents? Agentic Systems Explained (Diyi Yang)",
-     "url": "https://www.youtube.com/watch?v=DGI4vucR71w",
-     "context": "Individual lectures on the Stanford Online channel, not in any playlist: Lecture 1: What Are AI Agents? Agentic Systems Explained (Diyi Yang)",
+     "label": "Autumn 2026",
+     "url": "https://www.youtube.com/playlist?list=PLPRcF5HR02_U",
+     "context": "Lecture playlist: Autumn 2026 (16 videos so far)",
      "kind": "material",
      "status": "ok",
      "usable": true
@@ -17912,9 +17920,9 @@
      "usable": true
     },
     {
-     "label": "playlist",
+     "label": "Spring 2026",
      "url": "https://www.youtube.com/playlist?list=PLoROMvodv4rNdy8rt2rZ4T2xM0OjADnfu",
-     "context": "Lecture playlist: playlist (8 videos)",
+     "context": "Lecture playlist: Spring 2026 (8 videos)",
      "kind": "material",
      "status": "ok",
      "usable": true
@@ -18255,9 +18263,9 @@
      "usable": true
     },
     {
-     "label": "playlist",
+     "label": "Spring 2026",
      "url": "https://www.youtube.com/playlist?list=PLoROMvodv4rN447WKQ5oz_YdYbS74M5IA",
-     "context": "Lecture playlist: playlist (14 videos)",
+     "context": "Lecture playlist: Spring 2026 (14 videos)",
      "kind": "material",
      "status": "ok",
      "usable": true
@@ -19170,7 +19178,7 @@
    "historical": false,
    "external": false,
    "markers": {
-    "video": false,
+    "video": true,
     "web": true
    },
    "memberships": [
@@ -19190,6 +19198,14 @@
      "label": "https://web.stanford.edu/class/cs321m/",
      "url": "https://web.stanford.edu/class/cs321m/",
      "context": "https://web.stanford.edu/class/cs321m/",
+     "kind": "material",
+     "status": "ok",
+     "usable": true
+    },
+    {
+     "label": "Spring 2026",
+     "url": "https://www.youtube.com/playlist?list=PLoROMvodv4rPqbrESBdRYcC5BmGAEi4pg",
+     "context": "Lecture playlist: Spring 2026",
      "kind": "material",
      "status": "ok",
      "usable": true
@@ -20000,9 +20016,9 @@
      "usable": true
     },
     {
-     "label": "Introduction to AI (Autumn 2026)",
-     "url": "https://www.youtube.com/watch?v=I7zvCSGMkoc",
-     "context": "Individual lectures on the Stanford Online channel, not in any playlist: Introduction to AI (Autumn 2026)",
+     "label": "Autumn 2026",
+     "url": "https://www.youtube.com/playlist?list=PLDrJO3v_iAZY",
+     "context": "Lecture playlist: Autumn 2026 (7 videos so far)",
      "kind": "material",
      "status": "ok",
      "usable": true
@@ -20518,9 +20534,9 @@
      "usable": true
     },
     {
-     "label": "playlist",
+     "label": "Autumn 2026",
      "url": "https://www.youtube.com/playlist?list=PLYiycvG2rxJ0",
-     "context": "Lecture playlist: playlist (4 videos)",
+     "context": "Lecture playlist: Autumn 2026 (4 videos so far)",
      "kind": "material",
      "status": "ok",
      "usable": true
