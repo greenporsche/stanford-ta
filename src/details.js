@@ -66,16 +66,32 @@ export function lastOfferedYear(years, now = new Date()) {
 
 // The earliest such year: when the course was first taught, as far as the records go
 // (they start in 2005–06, and a reused or renamed number can mislead).
+// Walks back from the latest offering and stops where a reused number shows: a gap of three
+// or more years with a different title (CS336 was a matrix computation course in 2006; today's
+// CS336 starts in 2024). A rename without a gap (STATS202, CS145) keeps the course's history.
 export function firstOfferedYear(years, now = new Date()) {
-  const ys = offeredYears(years, now)
-  return ys.length ? Math.min(...ys) : null
+  const recs = Object.keys(years || {}).sort().reverse()
+    .map((ay) => ({ start: Number(ay.slice(0, 4)), rec: years[ay], ys: offeredYears({ [ay]: years[ay] }, now) }))
+    .filter((r) => r.ys.length)
+  if (!recs.length) return null
+  const current = sameTitle(recs[0].rec.title)
+  let first = Math.min(...recs[0].ys)
+  let prev = recs[0].start
+  for (const r of recs.slice(1)) {
+    if (prev - r.start >= 3 && sameTitle(r.rec.title) !== current) break
+    first = Math.min(first, ...r.ys)
+    prev = r.start
+  }
+  return first
 }
+// "Machine Learning (STATS 229)" and "Machine learning" compare equal.
+const sameTitle = (t) => (t || '').replace(/\([^)]*\)/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 
-function offeredYears(years, now) {
+function offeredYears(years, now, keep = () => true) {
   const out = []
   for (const [ay, rec] of Object.entries(years || {})) {
     const m = /^(\d{4})/.exec(ay)
-    if (!m) continue
+    if (!m || !keep(rec)) continue
     for (const t of rec.scheduled || []) {
       if ((rec.cancelled || []).includes(t) || !TERM_START[t]) continue
       const y = t === 'Autumn' ? Number(m[1]) : Number(m[1]) + 1
